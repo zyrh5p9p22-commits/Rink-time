@@ -115,12 +115,98 @@ def concord():
         b.close()
     return result
 
+FLYNN='ma-medford-flynn-memorial-rink'
+FLY_URL='https://flynn.frontline-connect.com/monthlysched.cfm?fac=flynn&facid=1&session=8'
+WAR_URL='https://warrior.finnlyconnect.com/schedule/20'
+HALIX='https://fmc.myhalix.io/pages/publicskatingcalendars.'
+
+def warrior(doc):
+    # Only the public schedule's explicitly advertised sessions, never private ice.
+    text=next(t for t in doc.xpath('//script/text()') if '_onlineScheduleList = [' in t)
+    data=json.JSONDecoder().raw_decode(text.split('_onlineScheduleList = ',1)[1].lstrip())[0]
+    rows=[]
+    for e in data:
+        name=e['EventTypeName']
+        typ={'Public Skating':'skate','Public Hockey':'hockey','Freestyle':'freestyle'}.get(name)
+        if not typ or e.get('Closed') or re.search('cancel',str(e.get('ScheduleNotes')),re.I):continue
+        a,b=[datetime.fromisoformat(e['Event'+k+'Time']) for k in ['Start','End']]
+        if a.date()==b.date() and TODAY<=a.date()<=TODAY+timedelta(days=35):
+            rows.append(['warrior',a.date().isoformat(),a.strftime('%H:%M'),b.strftime('%H:%M'),typ,name])
+    return rows
+
+def fly_dates(doc):
+    rows=[]
+    for el in doc.xpath('//div[@class="popoverdata"][@title]'):
+        d=datetime.strptime(el.get('title'),'%b %d %Y').date()
+        if TODAY<=d<=TODAY+timedelta(days=35):
+            for item in el.xpath('.//div[contains(@class,"sessdiv")]'):
+                for m in RANGE.finditer(clean(item.text_content())):
+                    rows.append([FLYNN,d.isoformat(),clock(m[1]),clock(m[2]),'coach','Hockey Lesson Walk-On'])
+    return rows
+
+def flynn():
+    rows=[]
+    for m in (TODAY,(TODAY.replace(day=28)+timedelta(days=5)).replace(day=1)):
+        rows+=fly_dates(fetch(FLY_URL+f'&month={m.month}&year={m.year}'))
+    return rows
+
+def fmc_dates(key,groups):
+    # The agenda includes the weeks straddling each end of the month.
+    first=TODAY.replace(day=1)
+    first-=timedelta(days=(first.weekday()+1)%7)
+    dates=[first+timedelta(days=i) for i in range(42)]
+    rows=[]
+    for header,items in groups:
+        match=re.match(r'(\d{1,2})\s*([a-z]+)',clean(header),re.I)
+        if not match: continue
+        day=next((d for d in dates if d.day==int(match[1]) and d.strftime('%A').lower()==match[2].lower()),None)
+        if not day or day<TODAY: continue
+        for item in items:
+            title=clean(item)
+            m=RANGE.search(title)
+            if not m or 'public skating' not in title.lower() or re.search('cancel|closed|private',title,re.I):continue
+            name='Senior Public Skating' if 'senior' in title.lower() else 'Public Skating'
+            rows.append([key,day.isoformat(),clock(m[1]),clock(m[2]),'skate',name])
+    return rows
+
+async def fmc_fetch(sources):
+    import asyncio
+    from playwright.async_api import async_playwright
+    results={}
+    async with async_playwright() as p:
+        browser=await p.chromium.launch()
+        ctx=await browser.new_context(timezone_id='America/New_York')
+        sem=asyncio.Semaphore(3)
+        async def one(key,url):
+            async with sem:
+                page=await ctx.new_page()
+                try:
+                    await page.goto(url,wait_until='domcontentloaded',timeout=40000)
+                    await page.locator('select').filter(has_text='Agenda - Month').first.select_option(label='Agenda - Month',timeout=20000)
+                    await page.locator('.hx_agendaItem').first.wait_for(timeout=12000)
+                    await page.get_by_role('progressbar').first.wait_for(state='hidden',timeout=15000)
+                    groups=await page.locator('.hx_eventContainer').evaluate_all("""els=>els.map(e=>[e.parentElement.innerText.split('\\n').slice(0,2).join(' '),Array.from(e.querySelectorAll('.hx_agendaItem'),i=>i.innerText)])""")
+                    results[key]=fmc_dates(key,groups)
+                except Exception as e: print('Calendar unavailable',key,type(e).__name__)
+                finally: await page.close()
+        await asyncio.gather(*(one(k,u) for k,u in sources.items()))
+        await browser.close()
+    return results
+
 def run():
     feed=json.loads(OUT.read_text().split('=',1)[1].strip().rstrip(';'))
     feed['issues']=[]
     today=TODAY.isoformat()
     old=[e for e in feed['events'] if e[1]>=today]
-    for key in [*URLS,CONCORD,'burbank']:
+    import asyncio
+    slugs={'ma-taunton-aleixo-arena': 'taunton', 'ma-everett-allied-veterans-memorial-rink': 'everett', 'ma-plymouth-armstrong-arena': 'plymouth', 'ma-brockton-asiaf-arena': 'brockton', 'ma-hopedale-blackstone-valley-iceplex': 'hopedale', 'ma-worcester-buffone-arena': 'worcester', 'ma-burlington-burlington-ice-palace': 'burlington', 'ma-greenfield-collins-moylan-arena': 'greenfield', 'ma-lynn-connery-skating-rink': 'lynn', 'ma-revere-cronin-memorial-rink': 'revere', 'ma-fall-river-driscoll-skating-arena': 'fallriver', 'ma-holyoke-fitzpatrick-arena': 'holyoke', 'ma-gardner-gardner-veterans-arena': 'gardner', 'ma-newburyport-henry-graf-jr-memorial-rink': 'newburyport', 'ma-new-bedford-hetland-arena': 'newbedford', 'ma-auburn-horgan-arena': 'auburn', 'ma-west-roxbury-jim-roche-community-arena': 'westroxbury', 'ma-marlborough-navin-arena': 'marlboro', 'ma-franklin-pirelli-veterans-memorial-skating-rink': 'franklin', 'ma-east-boston-porrazzo-memorial-rink': 'eastboston', 'ma-raynham-raynham-iceplex': 'raynham', 'ma-cambridge-simoni-memorial-arena': 'cambridge', 'ma-springfield-smead-ice-arena': 'springfield', 'ma-fitchburg-wallace-civic-center': 'fitchburg', 'ma-natick-william-chase-arena': 'natick', 'somerville': 'somervilleveterans'}
+    fmc={k:HALIX+v for k,v in slugs.items()}
+    feed['sources']={**fmc,FLYNN:FLY_URL,'warrior':WAR_URL}
+    try: calendars=asyncio.run(fmc_fetch(fmc))
+    except Exception as exc:
+        calendars={}
+        print('FMC unavailable',type(exc).__name__)
+    for key in [*URLS,CONCORD,'burbank',FLYNN,'warrior',*fmc]:
         try:
             if key=='burbank':
                 wk=[]
@@ -129,7 +215,10 @@ def run():
                 feed['reading']=wk
                 print(key,len(wk),'weekly slots')
             else:
-                rows=concord() if key==CONCORD else municipal(key,fetch(URLS[key]))
+                if key in fmc: rows=calendars.get(key,[])
+                elif key==FLYNN: rows=flynn()
+                elif key=='warrior': rows=warrior(fetch(WAR_URL))
+                else: rows=concord() if key==CONCORD else municipal(key,fetch(URLS[key]))
                 if not rows or any(r[2]>=r[3] for r in rows): raise ValueError('Missing or invalid session range')
                 end=max(r[1] for r in rows)
                 retained=[e for e in old if e[0]==key and e[1]<=end]
