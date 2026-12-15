@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rink Times</title>
+<meta name="description" content="Find Massachusetts ice rinks, public skating and stick &amp; puck by town or venue.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rink Times">
+<meta name="theme-color" content="#0f2540">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7fb,#0b1726);--card:light-dark(#ffffff,#132338);--ink:light-dark(#10223a,#e8f0f8);--mute:light-dark(#5a6b80,#9fb2c7);--line:light-dark(#dce6ef,#22364f);--navy:#0f2540;--ice:#4fb3e8;--red:#e03a2f;--blue:light-dark(#1d6fb8,#6cc0ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:var(--blue)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;padding:22px 0 18px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 34%,var(--ice) 34%)}
+header h1{font-size:clamp(32px,8vw,46px);letter-spacing:-.01em}
+header p{margin:6px 0 0;color:#b9d3ea;font-size:16px}
+.tabs{display:flex;gap:6px;margin-top:16px}
+.tabs a{flex:1;text-align:center;padding:10px;border-radius:10px;background:#1b3556;color:#fff;text-decoration:none;font-weight:600;min-height:44px}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Rink Times</h1>
+    <p>Public skate and stick &amp; puck across Massachusetts</p>
+    <nav class="tabs"><a href="#" id="tab-list" aria-current="page">Sessions</a><a href="#rinks" id="tab-rinks">Rinks</a></nav>
+  </div>
+</header>
+
+<style>
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);padding:9px 6px;border-radius:9px;font-weight:600;min-height:44px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px;font-size:15px}
+.row label{display:flex;align-items:center;gap:8px}
+.loc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.loc form{display:flex;gap:6px;flex:1 1 220px}
+.loc input{flex:1;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+#locMsg{font-size:14px;color:var(--mute);width:100%}
+#locMsg b{color:var(--ink)}
+
+.loc select{flex:1 1 135px}
+.loc input{width:100%}
+.loc form{flex-basis:260px}
+.loc .pri{background:var(--navy);border-color:var(--navy)}
+.lookup{border-top:1px solid var(--line);margin-top:10px}
+#query{flex:1;width:100%;min-width:145px;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.lookup{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px;align-items:center}
+.lookup label{display:flex;gap:5px;align-items:center;font-size:14px}
+#summary{font-size:14px;color:var(--mute);margin:8px 0}
+#summary a{font-weight:600}
+footer a{color:#a6dcff}
+@media(max-height:600px){.filters{position:static}}
+select{font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+#count{color:var(--mute);margin-left:auto}
+</style>
+<div class="wrap">
+<div class="loc">
+<form id="locForm"><input id="locIn" placeholder="Starting town or ZIP" aria-label="Town or ZIP code" autocomplete="postal-code"><button class="btn" type="submit">Go</button></form>
+<button class="btn pri" type="button" id="gps">Use my location</button>
+<select id="miles" aria-label="Distance">
+        <option value="10">Within 10 mi</option>
+        <option value="20">Within 20 mi</option>
+        <option value="30">Within 30 mi</option>
+        <option value="50">Within 50 mi</option>
+        <option value="0" selected>Any distance</option>
+      </select>
+<button type="button" class="btn" id="clearOrigin" hidden>Clear location</button>
+<div id="locMsg" role="status"></div>
+</div>
+<div class="lookup">
+<input id="query" type="search" placeholder="Search town or rink" aria-label="Search town or rink">
+<select id="town" aria-label="Town or neighborhood"><option value="">All Massachusetts</option></select>
+<label><input type="checkbox" id="starOnly"> Starred</label>
+</div>
+<div id="summary" aria-live="polite"></div></div>
+<section class="filters" id="filters">
+  <div class="wrap">
+    <div class="seg" role="group" aria-label="Session type">
+      <button type="button" data-type="all" aria-pressed="true">All</button>
+      <button type="button" data-type="stick" aria-pressed="false">Stick &amp; puck</button>
+      <button type="button" data-type="skate" aria-pressed="false">Public skate</button>
+    </div>
+    <div class="row">
+      <select id="when" aria-label="When">
+        <option value="today">Today</option>
+        <option value="tomorrow">Tomorrow</option>
+        <option value="week" selected>Next 7 days</option>
+        <option value="all">Everything posted</option>
+      </select>
+
+      <span id="count"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+main{padding:8px 0 30px}
+.day{margin-top:18px}
+.day h2{font-size:20px;padding:4px 0 8px;border-bottom:2px solid var(--line);margin-bottom:10px}
+.day h2 small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.s{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 0;margin-bottom:8px;overflow:hidden}
+.s .t{border-right:4px solid var(--ice);padding-left:12px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25}
+.s.stick .t{border-color:var(--red)}
+.s .t span{display:block;color:var(--mute);font-weight:500;font-size:14px}
+.s h3{font-size:17px}
+.s .m{color:var(--mute);font-size:14px;margin-top:2px}
+.s .lk{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:4px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:20px;margin:4px 4px 0 0;background:light-dark(#e6f2fb,#1c3350);color:var(--ink)}
+.tag.stick{background:light-dark(#fde8e6,#43201f)}
+.tag.warn{background:light-dark(#fff1cc,#4a3a12)}
+.star{border:0;background:none;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;width:44px;height:44px;margin:-10px -4px 0 0}
+.star[aria-pressed=true]{color:#f2b01e}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute);margin-top:20px}
+</style>
+<main id="list" class="wrap"></main>
+
+<style>
+#rinks{padding:14px 16px 30px}
+#rinks h2{font-size:24px;margin:6px 0 4px}
+#rinks .intro{color:var(--mute);margin:0 0 14px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 4px 12px 14px;margin-bottom:8px}
+.r h3{font-size:17px}
+.r p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.r .lk{font-size:14px;display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.cov{font-size:12.5px;font-weight:600}
+.cov.full{color:light-dark(#1b7a3a,#6fd08e)}.cov.weekly{color:var(--blue)}.cov.link{color:light-dark(#9a6a00,#f2c14e)}
+.soon{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line);font-size:15px}
+</style>
+<section id="rinks" class="wrap" hidden>
+  <h2>Massachusetts rinks</h2>
+  <p class="intro">Star a rink to save it on this device. Schools, private facilities and event arenas may not offer public skating.</p>
+  <div id="rinkList"></div>
+
+</section>
+
+<style>
+footer{background:var(--navy);color:#c8dcee;padding:22px 0 30px;font-size:14.5px}
+footer b{color:#fff}
+footer p{margin:0 0 10px}
+</style>
+<footer>
+  <div class="wrap">
+    <p><b>Always confirm before you drive.</b> Automatic checks cover Arlington, Medford, Belmont, Woburn, Reading and West Concord. Other schedules are seasonal estimates or individual listings. Last check <span id="upd"></span>. <span id="issues"></span> Rinks cancel and change sessions for holidays, games and ice maintenance.</p>
+    <p><b>Put it on your iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</p>
+    <p>Directory sources include <a href="https://myhockeyrankings.com/rinks.php?state=MA">MYHockey</a>, <a href="https://www.mass.gov/info-details/massgis-data-ice-rinks">MassGIS</a> and rink operators. <span id="gis"></span></p>
+    <p>"From rink calendar" means a dated listing on the rink's own calendar. "Weekly schedule" means the rink's regular weekly hours, applied to each date.</p>
+  </div>
+</footer>
+
+<script src="updates.js"></script>
+<script src="directory.js"></script>
+<script>
+{
+const RINKS=[
+ {id:'burns',name:'Ed Burns Arena',town:'Arlington',cov:'full',url:'https://arlingtonma.myrec.com/info/calendar/list.aspx',note:''},
+ {id:'loconte',name:'LoConte Rink',town:'Medford',cov:'full',price:'Check current rates',url:'https://medfordma.myrec.com/info/calendar/list.aspx',note:'Drop-in public skating.'},
+ {id:'hayden',name:'Hayden Recreation Centre',town:'Lexington',cov:'weekly',price:'Members free · non-members $13',url:'https://www.jwhayden.org/adult-programs',note:'Stick & puck is adults 18+. Registration required.'},
+ {id:'ryan',name:'John A. Ryan Arena',town:'Watertown',cov:'weekly',price:'Free',url:'https://watertown-ma.gov/public-skating',note:'Free public skating. Skate rentals start Dec 27 ($5).'},
+ {id:'stoneham',name:'Stoneham Arena',town:'Stoneham',cov:'weekly',price:'Skate: adults $10, kids $5',url:'https://www.stoneham-ma.gov/164',note:'No skate rentals. Adult stick practice: pre-register at arenainfo@stoneham-ma.gov.'},
+ {id:'eho',name:"Emmons Horrigan O'Neil Rink (DCR)",town:'Charlestown',cov:'weekly',url:'https://www.mass.gov/service-details/dcr-skating-rink-schedule',note:'State rink. No stick time during school vacations.'},
+ {id:'warrior',name:'Warrior Ice Arena',town:'Brighton',cov:'link',price:'$16 weekday · $18 weekend',url:'https://www.warrioricearena.com/public-sessions/',note:'Public skating and public hockey (full gear). Times are only in their booking system, so check there.'},
+ {id:'somerville',name:'Veterans Memorial Rink (DCR)',town:'Somerville',cov:'link',url:'https://fmcicesports.com/rink/somerville-veterans-memorial-rink',note:'Times not collected yet. Check the rink page.'},
+ {id:'reilly',name:'Reilly Rink (DCR)',town:'Brighton',cov:'weekly',url:'https://www.mass.gov/service-details/dcr-skating-rink-schedule',note:'State rink. Skate rentals weekends only.'},
+ {id:'steriti',name:'Steriti Rink (DCR)',town:'North End, Boston',cov:'weekly',url:'https://www.mass.gov/service-details/dcr-skating-rink-schedule',note:'State rink. Most public skate hours in the city.'},
+ {id:'murphy',name:'Murphy Rink (DCR)',town:'South Boston',cov:'weekly',url:'https://www.mass.gov/service-details/dcr-skating-rink-schedule',note:'State rink.'},
+ {id:'devine',name:'Devine Rink (DCR)',town:'Dorchester',cov:'weekly',url:'https://www.mass.gov/service-details/dcr-skating-rink-schedule',note:'State rink.'},
+ {id:'bajko',name:'Bajko Rink (DCR)',town:'Hyde Park',cov:'weekly',url:'https://www.mass.gov/service-details/dcr-skating-rink-schedule',note:'State rink.'}
+];
+RINKS[0].note='Arlington Rec calendar. Family, kids, men\'s and women\'s stick & puck.';
+RINKS.push(...DIRECTORY);
+const R=Object.fromEntries(RINKS.map(r=>[r.id,r]));
+
+/* Dated sessions copied from rink calendars: [rink, 'YYYY-MM-DD', start, end, type, label] */
+const DATED=FEED.events, COVER_END=FEED.through;
+const WEEKLY=[
+ ...[2,3,4].map(d=>['waltham',d,'10:00','11:50','skate','Public Skating','Cash only']),
+ ...[0,1,2,3,4,5,6].map(d=>['kendall',d,d===0||d===6?'11:00':'12:00',['18:00','17:00','17:00','20:00','20:00','21:00','21:00'][d],'skate','Outdoor Public Skate','Weather permitting · confirm opening']),
+ ...[[0,'16:00','17:15'],[1,'11:00','13:00'],[2,'12:00','13:50'],[3,'12:30','14:30'],[4,'11:00','13:00'],[5,'12:00','13:50']].map(([d,a,b])=>['burbank',d,a,b,'skate','Public Skating']),
+ ...[2,3,5].map(d=>['burbank',d,'10:00','11:30','stick','Stick Practice','Waiver required']),
+ ['burbank',0,'15:00','15:50','stick','Stick Practice','Waiver required'],
+ ...[5,6].map(d=>['cyr',d,'19:00','20:50','skate','Public Skating']),
+ ['cyr',0,'14:00','15:50','skate','Public Skating'],
+ ...[5,6,0].map(d=>['oval',d,d===5?'17:00':'13:00',d===5?'21:00':'18:00','skate','Outdoor Public Skate','Weather permitting']),
+ ...[0,1,2,3,4,5,6].flatMap(d=>[
+ ['frog',d,'10:00',d===1?'15:45':d>=5?'22:00':'21:00','skate','Outdoor Public Skate','Weather permitting'],
+ ['kelly',d,d===6?'13:00':'12:00','19:30','skate','Outdoor Public Skate','Weather permitting']]),
+ ['hayden',2,'12:00','13:45','stick','Adult Stick & Puck (18+)'],['hayden',4,'12:00','13:45','stick','Adult Stick & Puck (18+)'],
+ ['ryan',2,'11:00','13:00','skate','Public Skating'],['ryan',0,'13:30','15:20','skate','Public Skating'],
+ ...[1,2,3,4,5].flatMap(d=>[['stoneham',d,'10:00','11:50','skate','Public Skating'],['stoneham',d,'12:00','13:50','stick','Adult Stick Practice','Pre-register by email']]),
+ ['eho',0,'14:00','15:50','skate','Public Skating'],...[2,4,5].map(d=>['eho',d,'12:00','14:20','skate','Public Skating']),['eho',3,'12:00','13:50','stick','Public Stick Time','Day from last season, confirm'],
+ ['reilly',0,'14:00','15:50','skate','Public Skating'],['reilly',6,'14:00','15:50','skate','Public Skating'],...[2,4,5].map(d=>['reilly',d,'12:00','13:50','skate','Public Skating']),['reilly',3,'12:00','13:50','stick','Public Stick Time','Day from last season, confirm'],
+ ['devine',0,'14:00','15:50','skate','Public Skating'],...[2,3,4,5].map(d=>['devine',d,'12:00','14:20','skate','Public Skating']),['devine',6,'19:00','20:50','skate','Public Skating'],
+ ['bajko',0,'14:00','15:50','skate','Public Skating'],...[2,3,5].map(d=>['bajko',d,'12:00','14:20','skate','Public Skating']),
+ ['steriti',0,'15:00','18:50','skate','Public Skating'],...[1,2,4].map(d=>['steriti',d,'12:00','14:20','skate','Public Skating']),['steriti',3,'12:00','14:50','skate','Public Skating'],['steriti',5,'12:00','15:50','skate','Public Skating'],['steriti',5,'19:00','21:50','skate','Public Skating'],['steriti',6,'16:00','21:50','skate','Public Skating'],['steriti',3,'10:00','11:50','stick','Public Stick Time','Day from last season, confirm'],
+ ['murphy',0,'14:00','15:50','skate','Public Skating'],...[2,3,4,5].map(d=>['murphy',d,'12:00','13:50','skate','Public Skating']),['murphy',5,'20:00','21:50','skate','Public Skating'],['murphy',6,'19:00','20:50','skate','Public Skating']
+];
+/* ===== HOLIDAY RULES (weekly refresh updates these) ===== */
+const UPDATED=FEED.run||'2026-12-15';
+const DCR_CLOSED=['2026-12-25'];                 // state rinks closed
+const DCR_VAC=[['2026-12-24','2026-12-24'],['2026-12-28','2027-01-04'],['2027-02-15','2027-02-19']]; // all DCR rinks 10–2:50 (Steriti/Murphy 3:50), no stick time
+const DCR_NOTES={'2027-01-01':'Some state rinks closed Jan 1, confirm','2026-12-31':'Closes 3pm'};
+const TOWN_CLOSED=['2026-12-25','2027-01-01'];   // town/private weekly rinks skip these
+const HOLIDAY_WEEKS=[['2026-12-24','2027-01-01'],['2027-02-15','2027-02-19']]; // town rinks: mark "confirm"
+/* ===== END HOLIDAY RULES ===== */
+const DCR=['eho','reilly','devine','bajko','steriti','murphy'];
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const inR=(k,rs)=>rs.some(([a,b])=>k>=a&&k<=b);
+// weekly schedules roll forward: today through 3 weeks ahead
+const eastern=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));
+const START=eastern();START.setHours(0,0,0,0);const END=new Date(START);END.setDate(END.getDate()+21);
+
+const exceptions={
+ frog:{'2026-12-23':[['10:00','15:45'],['17:00','21:00']],'2026-12-24':[['10:00','17:00']],'2026-12-30':[['12:00','21:00']],'2026-12-31':[['08:00','13:00']],'2027-01-01':[['10:00','21:00']]},
+ oval:Object.fromEntries([24,28,29,30,31].map(d=>['2026-12-'+d,[['13:00','18:00']]])),
+ kelly:{'2026-12-24':[['10:00','14:50']],'2026-12-31':[['10:00','14:50']],'2027-01-01':[['12:00','19:30']]}
+};
+if(FEED.reading)WEEKLY.splice(0,WEEKLY.length,...WEEKLY.filter(r=>r[0]!=='burbank'),...FEED.reading);
+const S=[];
+DATED.forEach(([r,d,a,b,t,l])=>S.push({r,d,a,b,t,l,src:'cal'}));
+for(let d=new Date(START);d<=END;d.setDate(d.getDate()+1)){
+  const k=key(d),dow=d.getDay();
+  const closed=DCR_CLOSED.includes(k), holiday=TOWN_CLOSED.includes(k);
+  const vac=inR(k,DCR_VAC);
+  for(const [r,dates] of Object.entries(exceptions))for(const [a,b] of dates[k]||[])S.push({r,d:k,a,b,t:'skate',l:'Outdoor Public Skate',src:'cal',n:'Weather permitting'});
+  if(k==='2027-01-01'||k==='2026-12-31'||k==='2026-12-24'){
+    for(const r of DCR){
+      if(k==='2027-01-01'&&!['steriti','murphy'].includes(r))continue;
+      const b=k==='2027-01-01'?'15:50':k==='2026-12-31'&&r==='steriti'?'22:50':'14:50';
+      S.push({r,d:k,a:'10:00',b,t:'skate',l:'Holiday Public Skating',src:'cal'});
+    }
+  }else if(!closed&&vac){
+    DCR.forEach(r=>S.push({r,d:k,a:'10:00',b:(r==='steriti'||r==='murphy')?'15:50':'14:50',t:'skate',l:'Vacation Public Skating',src:'wk',n:DCR_NOTES[k]||''}));
+  }
+  WEEKLY.forEach(([r,wd,a,b,t,l,n])=>{
+    if(k>'2027-03-14'&&r!=='burbank')return;
+    if(wd!==dow||exceptions[r]?.[k])return;
+    if((DCR.includes(r)||r==='kelly')&&k>'2027-03-14')return;
+    if(['frog','oval','cyr','kendall','waltham'].includes(r)&&k>'2027-02-28')return;
+    const isDCR=DCR.includes(r);
+    if(isDCR&&(vac||closed))return;
+    if(!isDCR&&holiday)return;
+    let note=n||'';
+    if(!isDCR&&inR(k,HOLIDAY_WEEKS))note=(note?note+' · ':'')+'Holiday week, confirm';
+    S.push({r,d:k,a,b,t,l,src:'wk',n:note});
+  });
+}
+S.sort((x,y)=>(x.d+x.a).localeCompare(y.d+y.a)||R[x.r].town.localeCompare(R[y.r].town));
+
+let stars=[];try{stars=JSON.parse(localStorage.getItem('rt-stars')||'[]')}catch(e){}
+const saveStars=()=>{try{localStorage.setItem('rt-stars',JSON.stringify(stars))}catch(e){}};
+const st={miles:0,origin:null,type:'all',town:'',when:'week',starOnly:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem('rt-filters')||'{}'))}catch(e){}
+const zipLabel=z=>['02474','02476'].includes(z)?'Arlington, MA '+z:'ZIP '+z;
+if(st.origin?.label?.startsWith('ZIP '))st.origin.label=zipLabel(st.origin.label.slice(4));
+const RAD=Math.PI/180;
+const dist=r=>{const o=st.origin;if(!o||!r.ll)return null;const[a,b]=r.ll,dLa=(a-o.la)*RAD,dLo=(b-o.lo)*RAD;const x=Math.sin(dLa/2)**2+Math.cos(o.la*RAD)*Math.cos(a*RAD)*Math.sin(dLo/2)**2;return 3958.8*2*Math.asin(Math.sqrt(x))};
+const mi=r=>{const d=dist(r);return d==null?'':' · ~'+(d<10?d.toFixed(1):Math.round(d))+' mi'};
+
+for(const r of RINKS)r.ll=TOWNS[r.town.toUpperCase()];
+const saveF=()=>{try{localStorage.setItem('rt-filters',JSON.stringify(st.origin?.gps?{...st,origin:null,miles:0}:st))}catch(e){}};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{let[h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+ap};
+const maps=r=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((r.address||r.name.replace(' (DCR)',''))+' '+r.town+' MA');
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const $=id=>document.getElementById(id);
+const norm=v=>v.toLowerCase().replace(/[^a-z0-9]/g,'');
+function matches(r){
+ if(st.origin&&st.miles&&(dist(r)==null||dist(r)>st.miles))return false;
+ const city=['Brighton','Charlestown','Hyde Park','Dorchester','West Roxbury','Jamaica Plain'].includes(r.town)?'Boston':'';
+ return (!st.town||st.town===r.town||(st.town==='Boston'&&(city||r.town.includes('Boston'))))&&(!st.starOnly||stars.includes(r.id))&&norm([r.town,r.name,r.alias,city,r.address].join(' ')).includes(norm($('query').value));
+}
+function towns(){
+ $('town').length=1;
+ [...new Set(RINKS.map(r=>r.town))].sort().forEach(t=>$('town').add(new Option(t,t)));
+ $('town').value=st.town;
+ if($('town').selectedIndex<0)$('town').value=st.town='';
+}
+const scheduleLink=r=>r.url||'https://www.google.com/search?q='+encodeURIComponent(r.name+' '+r.town+' MA public skating schedule');
+function summary(){
+ const a=RINKS.filter(matches), n=a.filter(r=>r.cov!=='link').length;
+ $('summary').innerHTML='<a href="#rinks">'+a.length+' rink'+(a.length===1?'':'s')+'</a> · '+n+' with schedule data · '+(a.length-n)+' directory only';
+}
+function renderList(){
+  summary();
+  const now=eastern(),today=key(now),nowT=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const tm=new Date(now);tm.setDate(tm.getDate()+1);const tomorrow=key(tm);
+  const wk=new Date(now);wk.setDate(wk.getDate()+6);const weekEnd=key(wk);
+  const list=S.filter(s=>{
+    const r=R[s.r];
+    if(s.d<today||(s.d===today&&s.b<=nowT))return false;
+    if(st.type!=='all'&&s.t!==st.type)return false;
+    if(!matches(r))return false;
+    if(st.starOnly&&!stars.includes(s.r))return false;
+    if(st.when==='today'&&s.d!==today)return false;
+    if(st.when==='tomorrow'&&s.d!==tomorrow)return false;
+    if(st.when==='week'&&s.d>weekEnd)return false;
+    return true;
+  });
+  $('count').textContent=list.length+' session'+(list.length===1?'':'s');
+  if(!list.length){
+    $('list').innerHTML='<div class="empty">'+((st.starOnly&&!stars.length?'You haven\'t starred any rinks yet. Open the Rinks tab and tap ☆ next to the ones you use.':'No matching times posted. Try another date or <a href="#rinks">check the rink directory</a>.'))+'</div>';
+    return;
+  }
+  const groups={};list.forEach(s=>(groups[s.d]=groups[s.d]||[]).push(s));
+  $('list').innerHTML=Object.entries(groups).map(([d,ss])=>{
+    const dt=parse(d);const rel=d===today?'Today':d===tomorrow?'Tomorrow':DAYS[dt.getDay()];
+    return '<section class="day"><h2>'+rel+'<small>'+(rel===DAYS[dt.getDay()]?'':DAYS[dt.getDay()]+', ')+MON[dt.getMonth()]+' '+dt.getDate()+'</small></h2>'+ss.map(s=>{
+      const r=R[s.r],on=stars.includes(r.id);
+      return '<article class="s '+s.t+'"><div class="t">'+fmt(s.a)+'<span>to '+fmt(s.b)+'</span></div><div><h3>'+esc(s.l)+'</h3><div class="m">'+esc(r.name)+' · '+esc(r.town)+mi(r)+'</div><div><span class="tag '+(s.t==='stick'?'stick':'')+'">'+(s.t==='stick'?'Stick & puck':'Public skate')+'</span><span class="tag">'+(s.src==='cal'?'From rink calendar':'Weekly schedule')+'</span>'+(FEED.issues.includes(r.id)?'<span class="tag warn">Last check failed · confirm</span>':'')+(s.n?'<span class="tag warn">'+esc(s.n)+'</span>':'')+(r.price?'<span class="tag">'+esc(r.price)+'</span>':'')+'</div></div><button class="star" type="button" data-star="'+r.id+'" aria-pressed="'+on+'" aria-label="Star '+esc(r.name)+'">'+(on?'★':'☆')+'</button><div class="lk"><a href="'+maps(r)+'" target="_blank" rel="noopener">Directions</a><a href="'+esc(s.t==='stick'&&r.stickUrl?r.stickUrl:s.r==='burbank'&&s.t==='stick'?'https://www.burbankicearena.com/stick-practice':scheduleLink(r))+'" target="_blank" rel="noopener">'+(!r.url?'Search schedules':r.cov==='link'?'Visit website':'Rink schedule')+'</a></div></article>';
+    }).join('')+'</section>';
+  }).join('');
+}
+function renderRinks(){
+  summary();
+  const lab={full:'Dated times from rink calendar',weekly:'Weekly schedule',link:'Directory only · check availability'};
+  $('rinkList').innerHTML=RINKS.filter(matches).sort((a,b)=>((dist(a)??Infinity)-(dist(b)??Infinity))||a.town.localeCompare(b.town)||a.name.localeCompare(b.name)).map(r=>{
+    const on=stars.includes(r.id);
+    return '<div class="r"><div><h3>'+esc(r.name)+'</h3><p>'+esc(r.town)+mi(r)+(r.price?' · '+esc(r.price):'')+'</p><p>'+esc([r.alias,r.address,r.note].filter(Boolean).join(' · '))+'</p><div class="cov '+r.cov+'">'+lab[r.cov]+(FEED.checked[r.id]?' · Checked '+esc(FEED.checked[r.id]):'')+(COVER_END[r.id]?', through '+MON[parse(COVER_END[r.id]).getMonth()]+' '+parse(COVER_END[r.id]).getDate():'')+'</div><div class="lk"><a href="'+esc(scheduleLink(r))+'" target="_blank" rel="noopener">'+(!r.url?'Search schedules':r.cov==='link'?'Visit website':'Rink schedule')+'</a>'+(r.stickUrl?'<a href="'+esc(r.stickUrl)+'" target="_blank" rel="noopener">Stick time</a>':'')+'<a href="'+maps(r)+'" target="_blank" rel="noopener">Directions</a></div></div><button class="star" type="button" data-star="'+r.id+'" aria-pressed="'+on+'" aria-label="Star '+esc(r.name)+'">'+(on?'★':'☆')+'</button></div>';
+  }).join('')||'<div class="empty">No matching rinks. Clear your search or filters.</div>';
+}
+function syncControls(){
+ $('miles').disabled=!st.origin;
+ $('miles').value=String(st.miles);
+ $('clearOrigin').hidden=!st.origin;
+ $('locMsg').textContent=st.origin?'From '+st.origin.label+' · approximate straight-line miles, using town centers where needed.':'Optional · set a starting point to see distances.';
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===st.type));
+  $('when').value=st.when;$('starOnly').checked=st.starOnly;
+}
+function route(){
+  const rinks=location.hash==='#rinks';
+  $('rinks').hidden=!rinks;$('list').hidden=rinks;$('filters').hidden=rinks;
+  $('tab-list').setAttribute('aria-current',rinks?'false':'page');$('tab-rinks').setAttribute('aria-current',rinks?'page':'false');
+  rinks?renderRinks():renderList();
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.type=b.dataset.type;saveF();syncControls();renderList()}));
+$('town').addEventListener('change',e=>{st.town=e.target.value;saveF();route()});
+$('query').addEventListener('input',route);
+$('when').addEventListener('change',e=>{st.when=e.target.value;saveF();renderList()});
+$('starOnly').addEventListener('change',e=>{st.starOnly=e.target.checked;saveF();route()});
+$('tab-list').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;const id=b.dataset.star;stars=stars.includes(id)?stars.filter(x=>x!==id):[...stars,id];saveStars();route()});
+window.addEventListener('hashchange',route);
+{const u=parse(UPDATED);$('upd').textContent=MON[u.getMonth()]+' '+u.getDate()+', '+u.getFullYear();}
+let request=0;
+function setOrigin(la,lo,label,gps=false){
+ request++;
+ st.origin={la,lo,label,gps};st.miles=20;
+ st.town='';$('town').value='';$('query').value='';$('locIn').value='';
+ saveF();syncControls();route();
+}
+$('clearOrigin').onclick=()=>{request++;st.origin=null;st.miles=0;$('locIn').value='';saveF();syncControls();route()};
+$('miles').onchange=e=>{st.miles=Number(e.target.value);saveF();route()};
+$('locForm').onsubmit=e=>{
+ e.preventDefault();request++;
+ const v=$('locIn').value.trim().toUpperCase().replace(/[, ]+(MA|MASS|MASSACHUSETTS)$/,'').trim();
+ const zip=/^[0-9]{5}$/.test(v);
+ const ll=zip?ZIPS[v]:TOWNS[v];
+ if(!Array.isArray(ll)){$('locMsg').textContent='Try a Massachusetts town or a five-digit ZIP. Your filters are unchanged.';return}
+ setOrigin(...ll,zip?zipLabel(v):v.toLowerCase().replace(/(^| )([a-z])/g,m=>m.toUpperCase()));
+};
+$('gps').onclick=()=>{
+ const current=++request;
+ const fail=()=>{if(request===current)$('locMsg').textContent='Location unavailable. Enter a town or ZIP instead.'};
+ if(!navigator.geolocation)return fail();
+ $('locMsg').textContent='Finding your location…';
+ try{navigator.geolocation.getCurrentPosition(p=>{if(current===request)setOrigin(+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3),'your location',true)},fail,{timeout:10000,maximumAge:600000})}catch(e){fail()}
+};
+$('issues').textContent=FEED.issues.length?'Previous data retained for '+FEED.issues.map(id=>R[id]?.town||id).join(', ')+'.':'';
+towns();syncControls();route();
+// Supplement the bundled index with state records, even when a venue has no public hours.
+async function addStateRinks(){
+ try{
+ const resp=await fetch('https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Ice_Rinks/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json',{signal:AbortSignal.timeout(9000)});
+ const {features}=await resp.json();
+ if(!features?.length)throw Error();
+ const clean=v=>String(v||'').trim();
+ const canonical=v=>norm(v).replace('alexio','aleixo').replace('porazzo','porrazzo').replace('frong','frog').replace('marlborough','marlboro').replace('westborough','westboro').replace('foxborough','foxboro');
+ const tokens=v=>v.toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>=3&&!['ice','rink','skating','center','arena','sports','memorial','school','academy','the','skate','university','college','athletic','community','dcr','boston'].includes(t));
+ const base=RINKS.slice();
+ for(const f of features){
+  const a=Object.fromEntries(Object.entries(f.attributes).map(([k,v])=>[k.toUpperCase(),clean(v)]));
+  const name=a.NAME,town=a.MUNICIPALITY||a.MUNI_GEOG;
+  if(!name||!town||/matthews arena|fenway park/i.test(name))continue;
+  const names=[name,a.ALT_NAME].filter(Boolean);
+  const candidates=base.filter(r=>[town,a.MUNI_GEOG].some(t=>canonical(t)===canonical(r.town)));
+  const match=(a.ADDRESS?.includes('229 Brook')&&town==='Haverhill'&&base.find(r=>r.name.startsWith('Haverhill-Gilmartin')))||(/^(Murphy|Steriti) Memorial Rink/i.test(name)&&R[/^Murphy/i.test(name)?'murphy':'steriti'])||base.find(r=>names.some(n=>canonical(n)===canonical(r.name))&&candidates.includes(r))||candidates.find(r=>names.some(n=>tokens(n).some(w=>tokens(r.name+' '+(r.alias||'')).includes(w))))||base.find(r=>names.some(n=>canonical(n)===canonical(r.name))&&base.filter(x=>x.name===r.name).length===1);
+  const ll=f.geometry&&Number.isFinite(f.geometry.y)&&Number.isFinite(f.geometry.x)?[f.geometry.y,f.geometry.x]:TOWNS[town.toUpperCase()];
+  const url=/^https:\/\//i.test(a.WEBSITE)?a.WEBSITE:undefined;
+  if(match){
+   if(ll)match.ll=ll;match.address=a.ADDRESS||match.address;
+   if(!match.url)match.url=url;
+   continue;
+  }
+  const id='gis-'+canonical(town+name);
+  if(!R[id]){const r={id,name,town,ll,alias:a.ALT_NAME,address:a.ADDRESS,url,cov:'link',note:a.RINK_TYPE};R[id]=r;RINKS.push(r)}
+ }
+ $('gis').textContent='State directory connected.';
+ towns();route();
+ }catch{$('gis').textContent='Showing the saved directory. State additions are unavailable.'}
+}
+addStateRinks();
+
+}
+</script>
+</body>
+</html>
