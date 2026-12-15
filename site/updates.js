@@ -864,9 +864,7 @@ const FEED = {
   "ma-west-concord-valley-sports-arena": "2026-12-15",
   "burbank": "2026-12-15"
  },
- "issues": [
-  "ma-west-concord-valley-sports-arena"
- ],
+ "issues": [],
  "run": "2026-12-15",
  "reading": [
   [
