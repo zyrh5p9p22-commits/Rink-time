@@ -171,23 +171,33 @@ def fmc_dates(key,groups):
 
 async def fmc_fetch(sources):
     import asyncio
-    from playwright.async_api import async_playwright
+    from playwright.async_api import async_playwright, TimeoutError as CalendarTimeout
     results={}
     async with async_playwright() as p:
         browser=await p.chromium.launch()
         ctx=await browser.new_context(timezone_id='America/New_York')
-        sem=asyncio.Semaphore(3)
+        sem=asyncio.Semaphore(4)
         async def one(key,url):
             async with sem:
                 page=await ctx.new_page()
                 try:
                     await page.goto(url,wait_until='domcontentloaded',timeout=40000)
-                    await page.locator('select').filter(has_text='Agenda - Month').first.select_option(label='Agenda - Month',timeout=20000)
+                    mode=page.locator('select').filter(has_text='Agenda - Month').first
+                    await mode.wait_for(state='attached',timeout=20000)
+                    # Let the initial week finish loading before switching to the monthly agenda.
+                    try: await page.wait_for_load_state('networkidle',timeout=6000)
+                    except CalendarTimeout: pass
+                    await mode.select_option(label='Agenda - Month',timeout=10000)
+                    sunday=TODAY-timedelta(days=(TODAY.weekday()+1)%7)
+                    week=[(sunday+timedelta(days=i)).day for i in range(7)]
+                    try:
+                        await page.wait_for_function('week=>Array.from(document.querySelectorAll(".hx_eventContainer")).some(e=>{const day=parseInt(e.parentElement.innerText,10);return day && !week.includes(day)})',arg=week,timeout=7000)
+                    except CalendarTimeout: pass  # Some rinks only post a few dates.
                     await page.locator('.hx_agendaItem').first.wait_for(timeout=12000)
                     await page.get_by_role('progressbar').first.wait_for(state='hidden',timeout=15000)
                     groups=await page.locator('.hx_eventContainer').evaluate_all("""els=>els.map(e=>[e.parentElement.innerText.split('\\n').slice(0,2).join(' '),Array.from(e.querySelectorAll('.hx_agendaItem'),i=>i.innerText)])""")
                     results[key]=fmc_dates(key,groups)
-                except Exception as e: print('Calendar unavailable',key,type(e).__name__)
+                except Exception as e: print('Calendar unavailable',key,type(e).__name__,str(e).splitlines()[0][:120])
                 finally: await page.close()
         await asyncio.gather(*(one(k,u) for k,u in sources.items()))
         await browser.close()

@@ -220,7 +220,7 @@ const R=Object.fromEntries(RINKS.map(r=>[r.id,r]));
 const DATED=FEED.events, COVER_END=FEED.through;
 for(const [id,url] of Object.entries(FEED.sources||{})){
  const rink=R[id];if(!rink)continue;
- rink.url=url;
+ if(FEED.checked?.[id])rink.url=url;
  if(DATED.some(e=>e[0]===id))rink.cov='full';
 }
 R.warrior.price='';
