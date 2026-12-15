@@ -89,7 +89,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
 </div>
 <div class="lookup">
 <input id="query" type="search" placeholder="Search town or rink" aria-label="Search town or rink">
-<select id="town" aria-label="Town or neighborhood"><option value="">All Massachusetts</option></select>
+<select id="town" aria-label="Town or neighborhood"><option value="">All towns</option></select>
 <label><input type="checkbox" id="starOnly"> Starred</label>
 </div>
 <div id="summary" aria-live="polite"></div></div>
@@ -108,7 +108,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
         <option value="all">Everything posted</option>
       </select>
 
-      <span id="count"></span>
+      <span id="count" aria-live="polite"></span>
     </div>
   </div>
 </section>
@@ -319,7 +319,7 @@ function renderList(){
     if(st.when==='week'&&s.d>weekEnd)return false;
     return true;
   });
-  $('count').textContent=list.length+' session'+(list.length===1?'':'s');
+  $('count').textContent=list.length+' session'+(list.length===1?'':'s')+(st.origin?(st.miles?' within '+st.miles+' mi of ':' · distances from ')+st.origin.label:'');
   if(!list.length){
     $('list').innerHTML='<div class="empty">'+((st.starOnly&&!stars.length?'You haven\'t starred any rinks yet. Open the Rinks tab and tap ☆ next to the ones you use.':'No matching times posted. Try another date or <a href="#rinks">check the rink directory</a>.'))+'</div>';
     return;
@@ -345,7 +345,7 @@ function syncControls(){
  $('miles').disabled=!st.origin;
  $('miles').value=String(st.miles);
  $('clearOrigin').hidden=!st.origin;
- $('locMsg').textContent=st.origin?'From '+st.origin.label+' · approximate straight-line miles, using town centers where needed.':'Optional · set a starting point to see distances.';
+ $('locMsg').textContent=st.origin?'From '+st.origin.label+' · approximate straight-line miles, using town centers where needed.':'Enter a ZIP for instant results or type a town and tap Go.';
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===st.type));
   $('when').value=st.when;$('starOnly').checked=st.starOnly;
 }
@@ -357,7 +357,11 @@ function route(){
 }
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.type=b.dataset.type;saveF();syncControls();renderList()}));
 $('town').addEventListener('change',e=>{st.town=e.target.value;saveF();route()});
-$('query').addEventListener('input',route);
+$('query').addEventListener('input',()=>{
+ if(/^\d{5}$/.test($('query').value.trim())&&ZIPS[$('query').value.trim()]){
+  $('locIn').value=$('query').value.trim();applyLocation();
+ }else route();
+});
 $('when').addEventListener('change',e=>{st.when=e.target.value;saveF();renderList()});
 $('starOnly').addEventListener('change',e=>{st.starOnly=e.target.checked;saveF();route()});
 $('tab-list').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route()});
@@ -367,14 +371,22 @@ window.addEventListener('hashchange',route);
 let request=0;
 function setOrigin(la,lo,label,gps=false){
  request++;
- st.origin={la,lo,label,gps};st.miles=20;
- st.town='';$('town').value='';$('query').value='';$('locIn').value='';
+ if(!st.origin)st.miles=20;
+ st.origin={la,lo,label,gps};
+ st.town='';$('town').value='';$('query').value='';if(gps)$('locIn').value='';
  saveF();syncControls();route();
 }
 $('clearOrigin').onclick=()=>{request++;st.origin=null;st.miles=0;$('locIn').value='';saveF();syncControls();route()};
 $('miles').onchange=e=>{st.miles=Number(e.target.value);saveF();route()};
-$('locForm').onsubmit=e=>{
- e.preventDefault();request++;
+$('locForm').onsubmit=e=>{e.preventDefault();applyLocation()};
+$('locIn').addEventListener('input',()=>{
+ const value=$('locIn').value.trim();
+ if(!value){$('clearOrigin').click();return}
+ if(/^\d{5}$/.test(value)){applyLocation();return}
+ $('locMsg').textContent=/^\d/.test(value)?'Enter all five ZIP digits to update results.':'Tap Go or press Enter to use this town.';
+});
+function applyLocation(){
+ request++;
  const v=$('locIn').value.trim().toUpperCase().replace(/[, ]+(MA|MASS|MASSACHUSETTS)$/,'').trim();
  const zip=/^[0-9]{5}$/.test(v);
  const ll=zip?ZIPS[v]:TOWNS[v];
@@ -389,6 +401,7 @@ $('gps').onclick=()=>{
  try{navigator.geolocation.getCurrentPosition(p=>{if(current===request)setOrigin(+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3),'your location',true)},fail,{timeout:10000,maximumAge:600000})}catch(e){fail()}
 };
 $('issues').textContent=FEED.issues.length?'Previous data retained for '+FEED.issues.map(id=>R[id]?.town||id).join(', ')+'.':'';
+if(st.origin&&!st.origin.gps)$('locIn').value=st.origin.label.match(/\d{5}$/)?.[0]||st.origin.label;
 towns();syncControls();route();
 // Supplement the bundled index with state records, even when a venue has no public hours.
 async function addStateRinks(){
