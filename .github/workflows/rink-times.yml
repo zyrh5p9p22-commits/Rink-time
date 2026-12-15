@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     permissions:
       contents: write
@@ -26,7 +26,7 @@ jobs:
       - name: Install calendar readers
         run: |
           python -m pip install lxml==6.0.2 playwright==1.56.0
-          python -m playwright install --with-deps chromium --only-shell
+          python -m playwright install chromium --only-shell || echo "::warning::Concord browser unavailable"
       - name: Refresh supported calendars
         run: python refresh.py
       - name: Validate the site
@@ -49,7 +49,7 @@ jobs:
 
   publish:
     needs: update
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
