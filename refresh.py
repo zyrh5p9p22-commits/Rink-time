@@ -71,24 +71,29 @@ def reading(doc,typ):
     if len(result)<2: raise ValueError('Check Reading schedule format')
     return result
 
-def parse_grid(text,typ):
-    text=clean(text).lower()
-    month=TODAY.strftime('%B %Y').lower()
-    if month not in text: raise ValueError('Calendar month unavailable')
-    text=text.split(month,1)[1]
-    days=calendar.monthrange(TODAY.year,TODAY.month)[1]
-    pos=0
+def parse_grid(frame,typ):
+    month=frame.locator('.cl-header__title').first.inner_text().strip()
+    if month.lower()!=TODAY.strftime('%B %Y').lower():
+        raise ValueError('Calendar month unavailable')
+    grid=frame.locator('.cl-view-month__day:not(.cl-is-outofrange)').evaluate_all("""cells=>cells.map(c=>[
+        c.querySelector('.cl-view-month__day__header__date').textContent.trim(),
+        [...c.querySelectorAll('.cl-view-month__day__event')].map(e=>[
+            e.querySelector('.cl-view-month__day__event__time').textContent.trim(),
+            e.querySelector('.cl-view-month__day__event__text').textContent.trim()
+        ])
+    ])""")
+    if len(grid)!=calendar.monthrange(TODAY.year,TODAY.month)[1]:
+        raise ValueError('Incomplete Concord month')
     result=[]
-    for day in range(1,days+1):
-        hit=re.search(r'(?<![\d:])'+str(day)+r'(?![\d:])',text[pos:])
-        if not hit: raise ValueError('Incomplete Concord grid')
-        pos+=hit.end()
-        m=re.match(r'[^0-9]{0,40}'+CLOCK+r'\s*(?:to|[-–])\s*'+CLOCK,text[pos:])
-        if m:
-            pos+=m.end()
+    for d,events in grid:
+        day=TODAY.replace(day=int(d))
+        if day<TODAY: continue
+        for start,text in events:
+            m=re.match(r'to\s*'+CLOCK,text,re.I)
+            if not m or re.search('cancel|closed',text,re.I): continue
             label='Public Skating · Rink 1' if typ=='skate' else 'All-ages Stick Time · Rink 2'
-            if 'enter through rink 1' in text[pos:pos+26]: label+=' · Enter through Rink 1'
-            if day>=TODAY.day: result.append([CONCORD,TODAY.replace(day=day).isoformat(),clock(m[1]),clock(m[2]),typ,label])
+            if 'enter through rink 1' in text.lower(): label+=' · Enter through Rink 1'
+            result.append([CONCORD,day.isoformat(),clock(start),clock(m[1]),typ,label])
     return result
 
 def concord():
@@ -104,7 +109,7 @@ def concord():
             frame=el.element_handle().content_frame()
             frame.get_by_text('Mon',exact=True).first.wait_for(timeout=40000)
             frame.get_by_text(re.compile(r'to\s+\d+:\d+',re.I)).first.wait_for(timeout=20000)
-            rows=parse_grid(frame.locator('body').inner_text(),typ)
+            rows=parse_grid(frame,typ)
             if not rows: raise ValueError('No future Concord sessions for '+typ)
             result+=rows
         b.close()
