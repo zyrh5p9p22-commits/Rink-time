@@ -2,14 +2,6 @@ const FEED = {
  "events": [
   [
    "belmont",
-   "2026-12-18",
-   "07:40",
-   "09:00",
-   "stick",
-   "Stick & Puck"
-  ],
-  [
-   "belmont",
    "2026-12-20",
    "14:00",
    "15:50",
@@ -77,30 +69,6 @@ const FEED = {
    "2026-12-30",
    "11:00",
    "13:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "burns",
-   "2026-12-18",
-   "09:05",
-   "10:50",
-   "stick",
-   "Women Stick & Puck"
-  ],
-  [
-   "burns",
-   "2026-12-18",
-   "11:30",
-   "13:30",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "burns",
-   "2026-12-18",
-   "19:15",
-   "21:00",
    "skate",
    "Public Skating"
   ],
@@ -401,6 +369,14 @@ const FEED = {
    "Public Skating"
   ],
   [
+   "burns",
+   "2027-01-19",
+   "11:30",
+   "13:00",
+   "stick",
+   "Family Stick & Puck"
+  ],
+  [
    "daly",
    "2026-12-20",
    "15:00",
@@ -593,18 +569,10 @@ const FEED = {
    "Public Skating"
   ],
   [
-   "ma-auburn-horgan-arena",
-   "2026-12-18",
-   "11:30",
-   "13:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-auburn-horgan-arena",
-   "2026-12-18",
-   "20:00",
-   "21:50",
+   "loconte",
+   "2027-01-19",
+   "10:00",
+   "13:00",
    "skate",
    "Public Skating"
   ],
@@ -725,22 +693,6 @@ const FEED = {
    "2027-01-02",
    "14:00",
    "15:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-brockton-asiaf-arena",
-   "2026-12-18",
-   "12:30",
-   "14:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-brockton-asiaf-arena",
-   "2026-12-18",
-   "20:00",
-   "21:50",
    "skate",
    "Public Skating"
   ],
@@ -946,14 +898,6 @@ const FEED = {
   ],
   [
    "ma-cambridge-simoni-memorial-arena",
-   "2026-12-18",
-   "12:30",
-   "14:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-cambridge-simoni-memorial-arena",
    "2026-12-20",
    "13:00",
    "14:50",
@@ -1037,14 +981,6 @@ const FEED = {
    "2027-01-01",
    "12:00",
    "13:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-east-boston-porrazzo-memorial-rink",
-   "2026-12-18",
-   "14:00",
-   "15:50",
    "skate",
    "Public Skating"
   ],
@@ -1146,22 +1082,6 @@ const FEED = {
   ],
   [
    "ma-everett-allied-veterans-memorial-rink",
-   "2026-12-18",
-   "13:00",
-   "14:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-everett-allied-veterans-memorial-rink",
-   "2026-12-18",
-   "20:00",
-   "21:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-everett-allied-veterans-memorial-rink",
    "2026-12-20",
    "16:30",
    "18:20",
@@ -1258,22 +1178,6 @@ const FEED = {
   ],
   [
    "ma-fall-river-driscoll-skating-arena",
-   "2026-12-18",
-   "13:00",
-   "14:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-fall-river-driscoll-skating-arena",
-   "2026-12-18",
-   "20:00",
-   "21:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-fall-river-driscoll-skating-arena",
    "2026-12-20",
    "13:00",
    "14:50",
@@ -1370,14 +1274,6 @@ const FEED = {
   ],
   [
    "ma-fitchburg-wallace-civic-center",
-   "2026-12-18",
-   "12:30",
-   "13:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-fitchburg-wallace-civic-center",
    "2026-12-20",
    "15:00",
    "16:20",
@@ -1461,22 +1357,6 @@ const FEED = {
    "2027-01-01",
    "12:00",
    "13:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-franklin-pirelli-veterans-memorial-skating-rink",
-   "2026-12-18",
-   "12:30",
-   "14:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-franklin-pirelli-veterans-memorial-skating-rink",
-   "2026-12-18",
-   "20:00",
-   "21:50",
    "skate",
    "Public Skating"
   ],
@@ -1597,14 +1477,6 @@ const FEED = {
    "2027-01-02",
    "14:30",
    "16:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-gardner-gardner-veterans-arena",
-   "2026-12-18",
-   "13:00",
-   "14:50",
    "skate",
    "Public Skating"
   ],
@@ -1730,22 +1602,6 @@ const FEED = {
   ],
   [
    "ma-greenfield-collins-moylan-arena",
-   "2026-12-18",
-   "14:00",
-   "15:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-greenfield-collins-moylan-arena",
-   "2026-12-18",
-   "19:30",
-   "21:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-greenfield-collins-moylan-arena",
    "2026-12-19",
    "12:00",
    "13:50",
@@ -1861,22 +1717,6 @@ const FEED = {
    "2027-01-02",
    "12:00",
    "13:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-holyoke-fitzpatrick-arena",
-   "2026-12-18",
-   "10:30",
-   "12:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-holyoke-fitzpatrick-arena",
-   "2026-12-18",
-   "12:30",
-   "14:20",
    "skate",
    "Public Skating"
   ],
@@ -2042,14 +1882,6 @@ const FEED = {
   ],
   [
    "ma-lynn-connery-skating-rink",
-   "2026-12-18",
-   "12:30",
-   "14:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-lynn-connery-skating-rink",
    "2026-12-20",
    "13:50",
    "15:40",
@@ -2133,14 +1965,6 @@ const FEED = {
    "2027-01-01",
    "12:00",
    "13:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-marlborough-navin-arena",
-   "2026-12-18",
-   "12:30",
-   "14:20",
    "skate",
    "Public Skating"
   ],
@@ -2276,7 +2100,7 @@ const FEED = {
    "ma-medford-flynn-memorial-rink",
    "2026-12-21",
    "09:10",
-   "10:30",
+   "11:50",
    "coach",
    "Hockey Lesson Walk-On"
   ],
@@ -2522,14 +2346,6 @@ const FEED = {
   ],
   [
    "ma-natick-william-chase-arena",
-   "2026-12-18",
-   "13:00",
-   "14:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-natick-william-chase-arena",
    "2026-12-20",
    "14:00",
    "15:20",
@@ -2613,22 +2429,6 @@ const FEED = {
    "2027-01-01",
    "12:00",
    "13:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-new-bedford-hetland-arena",
-   "2026-12-18",
-   "13:00",
-   "14:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-new-bedford-hetland-arena",
-   "2026-12-18",
-   "20:00",
-   "21:50",
    "skate",
    "Public Skating"
   ],
@@ -2730,14 +2530,6 @@ const FEED = {
   ],
   [
    "ma-newburyport-henry-graf-jr-memorial-rink",
-   "2026-12-18",
-   "11:00",
-   "12:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-newburyport-henry-graf-jr-memorial-rink",
    "2026-12-20",
    "14:00",
    "15:50",
@@ -2821,22 +2613,6 @@ const FEED = {
    "2027-01-01",
    "11:00",
    "12:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-plymouth-armstrong-arena",
-   "2026-12-18",
-   "12:00",
-   "13:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-plymouth-armstrong-arena",
-   "2026-12-18",
-   "20:30",
-   "22:20",
    "skate",
    "Public Skating"
   ],
@@ -2962,14 +2738,6 @@ const FEED = {
   ],
   [
    "ma-revere-cronin-memorial-rink",
-   "2026-12-18",
-   "12:30",
-   "14:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-revere-cronin-memorial-rink",
    "2026-12-20",
    "14:30",
    "16:20",
@@ -3053,14 +2821,6 @@ const FEED = {
    "2027-01-01",
    "12:30",
    "14:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-springfield-smead-ice-arena",
-   "2026-12-18",
-   "10:30",
-   "12:20",
    "skate",
    "Public Skating"
   ],
@@ -3170,22 +2930,6 @@ const FEED = {
   ],
   [
    "ma-taunton-aleixo-arena",
-   "2026-12-18",
-   "10:30",
-   "12:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-taunton-aleixo-arena",
-   "2026-12-18",
-   "12:30",
-   "14:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-taunton-aleixo-arena",
    "2026-12-20",
    "13:30",
    "15:20",
@@ -3271,22 +3015,6 @@ const FEED = {
    "14:20",
    "skate",
    "Public Skating"
-  ],
-  [
-   "ma-west-concord-valley-sports-arena",
-   "2026-12-18",
-   "11:30",
-   "13:00",
-   "skate",
-   "Public Skating · Rink 1"
-  ],
-  [
-   "ma-west-concord-valley-sports-arena",
-   "2026-12-18",
-   "12:00",
-   "13:30",
-   "stick",
-   "All-ages Stick Time · Rink 2"
   ],
   [
    "ma-west-concord-valley-sports-arena",
@@ -3415,22 +3143,6 @@ const FEED = {
    "13:30",
    "stick",
    "All-ages Stick Time · Rink 2"
-  ],
-  [
-   "ma-west-roxbury-jim-roche-community-arena",
-   "2026-12-18",
-   "12:00",
-   "13:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-west-roxbury-jim-roche-community-arena",
-   "2026-12-18",
-   "20:00",
-   "21:50",
-   "skate",
-   "Public Skating"
   ],
   [
    "ma-west-roxbury-jim-roche-community-arena",
@@ -3570,22 +3282,6 @@ const FEED = {
   ],
   [
    "ma-worcester-buffone-arena",
-   "2026-12-18",
-   "10:00",
-   "11:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-worcester-buffone-arena",
-   "2026-12-18",
-   "20:00",
-   "21:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "ma-worcester-buffone-arena",
    "2026-12-19",
    "16:40",
    "18:30",
@@ -3706,14 +3402,6 @@ const FEED = {
   ],
   [
    "somerville",
-   "2026-12-18",
-   "13:30",
-   "15:20",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "somerville",
    "2026-12-19",
    "20:10",
    "22:00",
@@ -3821,38 +3509,6 @@ const FEED = {
    "2027-01-02",
    "20:10",
    "22:00",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "warrior",
-   "2026-12-18",
-   "08:00",
-   "08:50",
-   "hockey",
-   "Public Hockey"
-  ],
-  [
-   "warrior",
-   "2026-12-18",
-   "13:00",
-   "13:50",
-   "freestyle",
-   "Freestyle"
-  ],
-  [
-   "warrior",
-   "2026-12-18",
-   "14:00",
-   "14:50",
-   "skate",
-   "Public Skating"
-  ],
-  [
-   "warrior",
-   "2026-12-18",
-   "21:00",
-   "21:50",
    "skate",
    "Public Skating"
   ],
@@ -4353,6 +4009,14 @@ const FEED = {
    "Public Skating"
   ],
   [
+   "warrior",
+   "2027-01-23",
+   "16:30",
+   "17:40",
+   "skate",
+   "Public Skating"
+  ],
+  [
    "woburn",
    "2026-12-24",
    "11:20",
@@ -4413,10 +4077,10 @@ const FEED = {
   "ma-west-concord-valley-sports-arena": "2026-12-30",
   "belmont": "2026-12-30",
   "woburn": "2027-01-18",
-  "burns": "2027-01-18",
-  "loconte": "2027-01-17",
+  "burns": "2027-01-19",
+  "loconte": "2027-01-19",
   "ma-medford-flynn-memorial-rink": "2027-01-22",
-  "warrior": "2027-01-17",
+  "warrior": "2027-01-23",
   "ma-taunton-aleixo-arena": "2027-01-01",
   "ma-everett-allied-veterans-memorial-rink": "2027-01-01",
   "ma-plymouth-armstrong-arena": "2027-01-02",
@@ -4444,47 +4108,47 @@ const FEED = {
   "ma-cambridge-simoni-memorial-arena": "2027-01-01"
  },
  "checked": {
-  "burns": "2026-12-18",
-  "loconte": "2026-12-18",
-  "belmont": "2026-12-18",
-  "woburn": "2026-12-18",
-  "ma-west-concord-valley-sports-arena": "2026-12-18",
-  "burbank": "2026-12-18",
-  "ma-medford-flynn-memorial-rink": "2026-12-18",
-  "warrior": "2026-12-18",
-  "ma-taunton-aleixo-arena": "2026-12-18",
-  "ma-everett-allied-veterans-memorial-rink": "2026-12-17",
+  "burns": "2026-12-19",
+  "loconte": "2026-12-19",
+  "belmont": "2026-12-19",
+  "woburn": "2026-12-19",
+  "ma-west-concord-valley-sports-arena": "2026-12-19",
+  "burbank": "2026-12-19",
+  "ma-medford-flynn-memorial-rink": "2026-12-19",
+  "warrior": "2026-12-19",
+  "ma-taunton-aleixo-arena": "2026-12-19",
+  "ma-everett-allied-veterans-memorial-rink": "2026-12-19",
   "ma-plymouth-armstrong-arena": "2026-12-18",
-  "ma-brockton-asiaf-arena": "2026-12-18",
-  "ma-burlington-burlington-ice-palace": "2026-12-18",
+  "ma-brockton-asiaf-arena": "2026-12-19",
+  "ma-burlington-burlington-ice-palace": "2026-12-19",
   "ma-greenfield-collins-moylan-arena": "2026-12-18",
-  "ma-lynn-connery-skating-rink": "2026-12-18",
-  "ma-revere-cronin-memorial-rink": "2026-12-17",
-  "ma-fall-river-driscoll-skating-arena": "2026-12-18",
-  "ma-holyoke-fitzpatrick-arena": "2026-12-18",
-  "ma-newburyport-henry-graf-jr-memorial-rink": "2026-12-18",
-  "ma-new-bedford-hetland-arena": "2026-12-18",
-  "ma-auburn-horgan-arena": "2026-12-18",
-  "ma-west-roxbury-jim-roche-community-arena": "2026-12-18",
+  "ma-lynn-connery-skating-rink": "2026-12-19",
+  "ma-revere-cronin-memorial-rink": "2026-12-19",
+  "ma-fall-river-driscoll-skating-arena": "2026-12-19",
+  "ma-holyoke-fitzpatrick-arena": "2026-12-19",
+  "ma-newburyport-henry-graf-jr-memorial-rink": "2026-12-19",
+  "ma-new-bedford-hetland-arena": "2026-12-19",
+  "ma-auburn-horgan-arena": "2026-12-19",
+  "ma-west-roxbury-jim-roche-community-arena": "2026-12-19",
   "ma-marlborough-navin-arena": "2026-12-18",
-  "ma-franklin-pirelli-veterans-memorial-skating-rink": "2026-12-17",
-  "ma-east-boston-porrazzo-memorial-rink": "2026-12-18",
-  "ma-springfield-smead-ice-arena": "2026-12-18",
-  "ma-fitchburg-wallace-civic-center": "2026-12-18",
-  "ma-natick-william-chase-arena": "2026-12-18",
-  "somerville": "2026-12-18",
-  "ma-hopedale-blackstone-valley-iceplex": "2026-12-18",
-  "ma-worcester-buffone-arena": "2026-12-18",
-  "ma-gardner-gardner-veterans-arena": "2026-12-18",
-  "ma-cambridge-simoni-memorial-arena": "2026-12-18"
+  "ma-franklin-pirelli-veterans-memorial-skating-rink": "2026-12-19",
+  "ma-east-boston-porrazzo-memorial-rink": "2026-12-19",
+  "ma-springfield-smead-ice-arena": "2026-12-19",
+  "ma-fitchburg-wallace-civic-center": "2026-12-19",
+  "ma-natick-william-chase-arena": "2026-12-19",
+  "somerville": "2026-12-19",
+  "ma-hopedale-blackstone-valley-iceplex": "2026-12-19",
+  "ma-worcester-buffone-arena": "2026-12-19",
+  "ma-gardner-gardner-veterans-arena": "2026-12-19",
+  "ma-cambridge-simoni-memorial-arena": "2026-12-19"
  },
  "issues": [
-  "ma-everett-allied-veterans-memorial-rink",
-  "ma-revere-cronin-memorial-rink",
-  "ma-franklin-pirelli-veterans-memorial-skating-rink",
+  "ma-plymouth-armstrong-arena",
+  "ma-greenfield-collins-moylan-arena",
+  "ma-marlborough-navin-arena",
   "ma-raynham-raynham-iceplex"
  ],
- "run": "2026-12-18",
+ "run": "2026-12-19",
  "reading": [
   [
    "burbank",
