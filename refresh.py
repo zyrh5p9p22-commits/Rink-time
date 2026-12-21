@@ -71,9 +71,18 @@ def reading(doc,typ):
     if len(result)<2: raise ValueError('Check Reading schedule format')
     return result
 
-def parse_grid(frame,typ):
+CONCORD_DAYS = 35
+
+def concord_months(start, end):
+    month = start.replace(day=1)
+    while month <= end:
+        yield month
+        month += timedelta(days=calendar.monthrange(month.year, month.month)[1])
+
+def parse_grid(frame, typ, first):
+    # Only read the requested month's own cells. Adjacent cells reuse day numbers.
     month=frame.locator('.cl-header__title').first.inner_text().strip()
-    if month.lower()!=TODAY.strftime('%B %Y').lower():
+    if month.lower()!=first.strftime('%B %Y').lower():
         raise ValueError('Calendar month unavailable')
     grid=frame.locator('.cl-view-month__day:not(.cl-is-outofrange)').evaluate_all("""cells=>cells.map(c=>[
         c.querySelector('.cl-view-month__day__header__date').textContent.trim(),
@@ -82,12 +91,16 @@ def parse_grid(frame,typ):
             e.querySelector('.cl-view-month__day__event__text').textContent.trim()
         ])
     ])""")
-    if len(grid)!=calendar.monthrange(TODAY.year,TODAY.month)[1]:
+    return concord_rows(grid, typ, first)
+
+def concord_rows(grid, typ, first):
+    days = calendar.monthrange(first.year, first.month)[1]
+    if [int(d) for d, _ in grid] != list(range(1, days+1)):
         raise ValueError('Incomplete Concord month')
     result=[]
     for d,events in grid:
-        day=TODAY.replace(day=int(d))
-        if day<TODAY: continue
+        day=first.replace(day=int(d))
+        if not TODAY <= day <= TODAY+timedelta(days=CONCORD_DAYS): continue
         for start,text in events:
             m=re.match(r'to\s*'+CLOCK,text,re.I)
             if not m or re.search('cancel|closed',text,re.I): continue
@@ -97,7 +110,7 @@ def parse_grid(frame,typ):
     return result
 
 def concord():
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, TimeoutError as CalendarTimeout
     with sync_playwright() as p:
         b=p.chromium.launch(headless=True)
         page=b.new_page(timezone_id='America/New_York')
@@ -108,10 +121,22 @@ def concord():
             el.scroll_into_view_if_needed(timeout=45000)
             frame=el.element_handle().content_frame()
             frame.get_by_text('Mon',exact=True).first.wait_for(timeout=40000)
-            frame.get_by_text(re.compile(r'to\s+\d+:\d+',re.I)).first.wait_for(timeout=20000)
-            rows=parse_grid(frame,typ)
-            if not rows: raise ValueError('No future Concord sessions for '+typ)
-            result+=rows
+            rows = []
+            for first in concord_months(TODAY, TODAY+timedelta(days=CONCORD_DAYS)):
+                if first != TODAY.replace(day=1):
+                    frame.locator('.cl-header__navigation__button').last.click(timeout=10000)
+                title = first.strftime('%B %Y')
+                frame.locator('.cl-header__title').filter(has_text=title).first.wait_for(timeout=15000)
+                # A new grid can render before its event data. Never accept old
+                # spillover cells as proof that the new month finished loading.
+                try:
+                    frame.locator('.cl-view-month__day:not(.cl-is-outofrange) .cl-view-month__day__event__text').first.wait_for(timeout=20000)
+                except CalendarTimeout:
+                    print('::warning::No posted events in', title, typ)
+                rows.extend(parse_grid(frame, typ, first))
+            if not rows:
+                raise ValueError('No future Concord sessions for '+typ)
+            result.extend(rows)
         b.close()
     return result
 
@@ -253,6 +278,19 @@ def run():
                 else: rows=concord() if key==CONCORD else municipal(key,fetch(URLS[key]))
                 if not rows or any(r[2]>=r[3] for r in rows): raise ValueError('Missing or invalid session range')
                 end=max(r[1] for r in rows)
+                if key==CONCORD:
+                    # Replace the whole window, including newly cancelled final dates.
+                    end=(TODAY+timedelta(days=CONCORD_DAYS)).isoformat()
+                    for typ in ('skate','stick'):
+                        latest=max(r[1] for r in rows if r[4]==typ)
+                        if latest<end:
+                            print('::warning::Concord',typ,'last listed',latest,'requested through',end)
+                        for first in concord_months(TODAY, date.fromisoformat(end)):
+                            prefix=first.strftime('%Y-%m-')
+                            previous=sum(e[0]==key and e[4]==typ and e[1].startswith(prefix) and e[1]<=end for e in old)
+                            current=sum(r[4]==typ and r[1].startswith(prefix) for r in rows)
+                            if previous>=3 and current<previous*0.45:
+                                raise ValueError('Unexpected Concord drop for '+typ+' '+prefix)
                 retained=[e for e in old if e[0]==key and e[1]<=end]
                 if len(retained)>6 and len(rows)<len(retained)*0.45: raise ValueError('Unexpected drop in coverage')
                 old=[e for e in old if e[0]!=key or e[1]>end]+rows

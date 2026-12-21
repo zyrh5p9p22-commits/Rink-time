@@ -106,6 +106,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
 .seg button{font-size:14px;min-height:38px}
 .row{gap:6px}.row select{flex:1;padding-inline:5px;font-size:15px}
 #count{width:100%;font-size:14px}
+.row label{min-height:44px;cursor:pointer}
+#coverage:empty{display:none}
+#coverage a{color:inherit}
+@media(max-width:700px){
+ .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row label{justify-content:center;font-size:14px}
+ #count{grid-column:1/-1}
+}
 #focusRink{margin-bottom:10px;font-size:17px;font-weight:600}
 #focusRink a{margin-left:10px;font-size:14px}
 .s .lk{grid-column:1/-1;padding:8px 0 0 12px;border-top:1px solid var(--line);align-items:center}
@@ -137,7 +145,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
 <div id="dates"></div>
 <footer><small>Number below each date = rinks matching your filters.<br>— No matching sessions posted yet.</small><button class="btn" id="resetDay">Next 7 days</button></footer>
 </details></section>
-<section class="filters"  id="filters">
+<section class="filters" id="filters">
   <div class="wrap">
     <div id="focusRink" hidden></div><div class="seg" role="group" aria-label="Session type">
       <button type="button" data-type="all" aria-pressed="true">All</button>
@@ -156,9 +164,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
       </select>
 
       <select id="age" aria-label="Age group"><option value="">All ages &amp; groups</option><option value="young">Youth eligible</option><option value="kids">Kids only</option><option value="family">Family</option><option value="all">All ages welcome</option><option value="adult">Adult</option><option value="senior">Senior</option><option value="unknown">Age unlisted</option></select>
-      <select id="part" aria-label="Time of day"><option value="">Any time</option><option value="am">Morning</option><option value="pm">Afternoon</option><option value="eve">Evening</option></select>
+      <select id="part" aria-label="Time of day"><option value="">Any time</option><option value="am">Morning</option><option value="lunch">Lunch Time (11–2)</option><option value="pm">Afternoon</option><option value="eve">Evening</option></select>
+      <label><input type="checkbox" id="weekdays"> Weekdays Only</label>
       <span id="count" aria-live="polite"></span>
     </div>
+    <div id="coverage" role="status"></div>
   </div>
 </section>
 
@@ -325,9 +335,21 @@ for(let d=new Date(START);d<=END;d.setDate(d.getDate()+1)){
 }
 S.sort((x,y)=>(x.d+x.a).localeCompare(y.d+y.a)||R[x.r].town.localeCompare(R[y.r].town));
 
+function townMatches(town, r, city){
+ return !town || town===r.town ||
+   (town==='Concord' && r.town==='West Concord') ||
+   (town==='Boston' && (city==='Boston'||r.town.includes('Boston')));
+}
+const timeWindows={am:['06:00','12:00'],lunch:['11:00','14:00'],pm:['12:00','17:00'],eve:['17:00','24:00']};
+function matchesTime(s,part,weekdays){
+ if(weekdays && [0,6].includes(parse(s.d).getDay()))return false;
+ const range=timeWindows[part];
+ return !range || (s.a<range[1] && s.b>range[0]);
+}
+
 let stars=[];try{stars=JSON.parse(localStorage.getItem('rt-stars')||'[]')}catch(e){}
 const saveStars=()=>{try{localStorage.setItem('rt-stars',JSON.stringify(stars))}catch(e){}};
-const st={age:'',part:'',miles:0,origin:null,type:'all',town:'',when:'week',starOnly:false};
+const st={age:'',part:'',weekdays:false,miles:0,origin:null,type:'all',town:'',when:'week',starOnly:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem('rt-filters')||'{}'))}catch(e){}
 const zipLabel=z=>['02474','02476'].includes(z)?'Arlington, MA '+z:'ZIP '+z;
 if(st.origin?.label?.startsWith('ZIP '))st.origin.label=zipLabel(st.origin.label.slice(4));
@@ -355,7 +377,7 @@ function matches(r){
  if(focused())return focused().id===r.id;
  if(st.origin&&st.miles&&(dist(r)==null||dist(r)>st.miles))return false;
  const city=['Brighton','Charlestown','Hyde Park','Dorchester','West Roxbury','Jamaica Plain'].includes(r.town)?'Boston':'';
- return (!st.town||st.town===r.town||(st.town==='Boston'&&(city||r.town.includes('Boston'))))&&(!st.starOnly||stars.includes(r.id))&&norm([r.town,r.name,r.alias,city,r.address].join(' ')).includes(norm($('query').value));
+ return townMatches(st.town,r,city)&&(!st.starOnly||stars.includes(r.id))&&norm([r.town,r.name,r.alias,city,r.address].join(' ')).includes(norm($('query').value));
 }
 function towns(){
  $('town').length=1;
@@ -417,7 +439,9 @@ function calendarLinks(s){
 }
 
 
-const lastDay=S.reduce((d,s)=>s.d>d?s.d:d,key(END));
+const horizon=new Date(START);
+horizon.setDate(horizon.getDate()+35);
+const lastDay=S.reduce((d,s)=>s.d>d?s.d:d,key(horizon));
 if(st.when==='day'&&!(st.day>=key(START)&&st.day<=lastDay))st.when='week';
 let month=(st.when==='day'?st.day:key(START)).slice(0,7);
 const labelDay=d=>parse(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -452,6 +476,27 @@ $('dates').onclick=e=>{
  $('monthBox').open=false;$('dateTitle').focus({preventScroll:true});$('picker').scrollIntoView({block:'start'});
 };
 $('resetDay').onclick=()=>{$('when').value='week';$('when').dispatchEvent(new Event('change'))};
+// Check the two Valley Sports calendars separately. A successful fetch can
+// still leave one activity without posted times for the requested dates.
+const valley=R['ma-west-concord-valley-sports-arena'];
+const valleyEnds={skate:'',stick:''};
+for(const s of S)if(s.r===valley.id && s.t in valleyEnds)valleyEnds[s.t]=s.d;
+function showCoverage(until){
+ const box=$('coverage');
+ box.innerHTML='';
+ if(!matches(valley))return;
+ const missing=Object.keys(valleyEnds).filter(t=>
+   (st.type==='all'||st.type===t) && valleyEnds[t]<until);
+ if(!missing.length)return;
+ const links=missing.map(t=>{
+   const url=t==='stick'?valley.stickUrl:valley.url;
+   const last=valleyEnds[t];
+   return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+types[t]+'</a>'+
+     (last?' through '+labelDay(last):' has no posted dates');
+ });
+ box.innerHTML='<div class="schedule-alert">Valley Sports · '+links.join(' · ')+
+   '. Later times may be missing. Check the rink calendar.</div>';
+}
 function renderList(){
   summary();
   const now=eastern(),today=key(now),nowT=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
@@ -465,10 +510,11 @@ function renderList(){
     if(!matches(r))return false;
     const age=groupFor(s);
     if(st.age&&(st.age==='young'?!['kids','family','all'].includes(age):age!==st.age))return false;
-    if(st.part&&st.part!==(s.a<'12:00'?'am':s.a<'17:00'?'pm':'eve'))return false;
+    if(!matchesTime(s,st.part,st.weekdays))return false;
     return true;
   });
   paintMonth(matchesByDay,today,tomorrow);
+  showCoverage(({day:st.day,today,tomorrow,week:weekEnd,two:key(fortnight)})[st.when]||lastDay);
   const list=matchesByDay.filter(s=>{
     if(st.when==='day'&&s.d!==st.day)return false;
     if(st.when==='two'&&s.d>key(fortnight))return false;
@@ -505,6 +551,7 @@ function syncControls(){
  $('clearOrigin').hidden=!st.origin;
  $('locMsg').textContent=st.origin?'From '+st.origin.label+' · approximate straight-line miles, using town centers where needed.':'Enter a ZIP for instant results or type a town and tap Go.';
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===st.type));
+  $('weekdays').checked=st.weekdays;
   $('age').value=st.age;$('part').value=st.part;$('when').value=st.when;$('starOnly').checked=st.starOnly;
 }
 function route(){
@@ -527,11 +574,12 @@ $('query').addEventListener('input',()=>{
  }else route();
 });
 $('when').addEventListener('change',e=>{st.when=e.target.value;const d=eastern();if(st.when==='tomorrow')d.setDate(d.getDate()+1);month=key(d).slice(0,7);saveF();renderList()});
+$('weekdays').addEventListener('change',e=>{st.weekdays=e.target.checked;saveF();route()});
 $('starOnly').addEventListener('change',e=>{st.starOnly=e.target.checked;saveF();route()});
 $('tab-list').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;const id=b.dataset.star;stars=stars.includes(id)?stars.filter(x=>x!==id):[...stars,id];saveStars();route()});
 for(const k of ['age','part'])$(k).onchange=e=>{st[k]=e.target.value;saveF();route()};
-window.addEventListener('hashchange',()=>{if(focused()){st.type='all';st.when='all';st.age=st.part='';syncControls()}route();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(focused()){st.type='all';st.when='all';st.weekdays=false;st.age=st.part='';syncControls()}route();window.scrollTo(0,0)});
 {const u=parse(UPDATED);$('upd').textContent=MON[u.getMonth()]+' '+u.getDate()+', '+u.getFullYear();}
 let request=0;
 function setOrigin(la,lo,label,gps=false){
@@ -567,7 +615,7 @@ $('gps').onclick=()=>{
 };
 $('issues').textContent=FEED.issues.length?'Refresh unavailable for '+FEED.issues.map(id=>R[id]?.town||id).join(', ')+'.':'';
 if(st.origin&&!st.origin.gps)$('locIn').value=st.origin.label.match(/\d{5}$/)?.[0]||st.origin.label;
-if(focused()){st.type='all';st.when='all';st.age=st.part=''}
+if(focused()){st.type='all';st.when='all';st.weekdays=false;st.age=st.part=''}
 towns();syncControls();route();
 // Supplement the bundled index with state records, even when a venue has no public hours.
 async function addStateRinks(){

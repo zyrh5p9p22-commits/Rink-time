@@ -2921,6 +2921,278 @@ const FEED = {
    "All-ages Stick Time · Rink 2"
   ],
   [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-01",
+   "12:00",
+   "13:30",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-01",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2 · Enter through Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-04",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-04",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-05",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-05",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-06",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-06",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-07",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-07",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-08",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-08",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-11",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-11",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-12",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-12",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-13",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-13",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-14",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-14",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-15",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-15",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-18",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-18",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-19",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-19",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-20",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-20",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-21",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-21",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-22",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-22",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-25",
+   "11:30",
+   "13:00",
+   "skate",
+   "Public Skating · Rink 1"
+  ],
+  [
+   "ma-west-concord-valley-sports-arena",
+   "2027-01-25",
+   "12:00",
+   "13:30",
+   "stick",
+   "All-ages Stick Time · Rink 2"
+  ],
+  [
    "ma-west-roxbury-jim-roche-community-arena",
    "2026-12-21",
    "12:00",
@@ -3770,7 +4042,7 @@ const FEED = {
   ]
  ],
  "through": {
-  "ma-west-concord-valley-sports-arena": "2026-12-30",
+  "ma-west-concord-valley-sports-arena": "2027-01-25",
   "belmont": "2026-12-30",
   "woburn": "2027-01-18",
   "burns": "2027-01-21",
