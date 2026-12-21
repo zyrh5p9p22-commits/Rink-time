@@ -3826,7 +3826,7 @@ const FEED = {
   "ma-new-bedford-hetland-arena": "2026-12-21",
   "ma-auburn-horgan-arena": "2026-12-21",
   "ma-west-roxbury-jim-roche-community-arena": "2026-12-21",
-  "ma-marlborough-navin-arena": "2026-12-20",
+  "ma-marlborough-navin-arena": "2026-12-21",
   "ma-franklin-pirelli-veterans-memorial-skating-rink": "2026-12-21",
   "ma-east-boston-porrazzo-memorial-rink": "2026-12-21",
   "ma-springfield-smead-ice-arena": "2026-12-21",
@@ -3836,14 +3836,10 @@ const FEED = {
   "ma-hopedale-blackstone-valley-iceplex": "2026-12-21",
   "ma-worcester-buffone-arena": "2026-12-21",
   "ma-gardner-gardner-veterans-arena": "2026-12-21",
-  "ma-cambridge-simoni-memorial-arena": "2026-12-21"
+  "ma-cambridge-simoni-memorial-arena": "2026-12-21",
+  "ma-raynham-raynham-iceplex": "2026-12-21"
  },
- "issues": [
-  "ma-everett-allied-veterans-memorial-rink",
-  "ma-lynn-connery-skating-rink",
-  "ma-marlborough-navin-arena",
-  "ma-raynham-raynham-iceplex"
- ],
+ "issues": [],
  "run": "2026-12-21",
  "reading": [
   [
@@ -3949,7 +3945,7 @@ const FEED = {
   "ma-marlborough-navin-arena": "https://fmc.myhalix.io/pages/publicskatingcalendars.marlboro",
   "ma-franklin-pirelli-veterans-memorial-skating-rink": "https://fmc.myhalix.io/pages/publicskatingcalendars.franklin",
   "ma-east-boston-porrazzo-memorial-rink": "https://fmc.myhalix.io/pages/publicskatingcalendars.eastboston",
-  "ma-raynham-raynham-iceplex": "https://fmc.myhalix.io/pages/publicskatingcalendars.raynham",
+  "ma-raynham-raynham-iceplex": "https://fmcicesports.com/rink/raynham-iceplex/",
   "ma-cambridge-simoni-memorial-arena": "https://fmc.myhalix.io/pages/publicskatingcalendars.cambridge",
   "ma-springfield-smead-ice-arena": "https://fmc.myhalix.io/pages/publicskatingcalendars.springfield",
   "ma-fitchburg-wallace-civic-center": "https://fmc.myhalix.io/pages/publicskatingcalendars.fitchburg",
@@ -3957,5 +3953,8 @@ const FEED = {
   "somerville": "https://fmc.myhalix.io/pages/publicskatingcalendars.somervilleveterans",
   "ma-medford-flynn-memorial-rink": "https://flynn.frontline-connect.com/monthlysched.cfm?fac=flynn&facid=1&session=8",
   "warrior": "https://warrior.finnlyconnect.com/schedule/20"
+ },
+ "unavailable": {
+  "ma-raynham-raynham-iceplex": "No public skating currently offered. Call first."
  }
 };
