@@ -28,7 +28,7 @@ const FEED = {
    "belmont",
    "2026-12-27",
    "14:00",
-   "15:50",
+   "16:50",
    "skate",
    "Public Skating"
   ],
@@ -3812,14 +3812,14 @@ const FEED = {
   "burbank": "2026-12-21",
   "ma-medford-flynn-memorial-rink": "2026-12-21",
   "warrior": "2026-12-21",
-  "ma-taunton-aleixo-arena": "2026-12-20",
+  "ma-taunton-aleixo-arena": "2026-12-21",
   "ma-everett-allied-veterans-memorial-rink": "2026-12-21",
   "ma-plymouth-armstrong-arena": "2026-12-21",
   "ma-brockton-asiaf-arena": "2026-12-21",
   "ma-burlington-burlington-ice-palace": "2026-12-21",
   "ma-greenfield-collins-moylan-arena": "2026-12-21",
   "ma-lynn-connery-skating-rink": "2026-12-21",
-  "ma-revere-cronin-memorial-rink": "2026-12-20",
+  "ma-revere-cronin-memorial-rink": "2026-12-21",
   "ma-fall-river-driscoll-skating-arena": "2026-12-21",
   "ma-holyoke-fitzpatrick-arena": "2026-12-21",
   "ma-newburyport-henry-graf-jr-memorial-rink": "2026-12-21",
@@ -3839,8 +3839,8 @@ const FEED = {
   "ma-cambridge-simoni-memorial-arena": "2026-12-21"
  },
  "issues": [
-  "ma-taunton-aleixo-arena",
-  "ma-revere-cronin-memorial-rink",
+  "ma-everett-allied-veterans-memorial-rink",
+  "ma-lynn-connery-skating-rink",
   "ma-marlborough-navin-arena",
   "ma-raynham-raynham-iceplex"
  ],
