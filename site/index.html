@@ -114,6 +114,29 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
 .s.hockey .t,.s.coach .t{border-color:#ac73de}
 @media(max-width:550px){.filters{position:static}.s{grid-template-columns:75px minmax(0,1fr) auto;gap:4px 8px}.s .t{padding-left:8px}.row select{font-size:16px}}
 </style>
+<style>
+#picker{margin:8px auto}
+#picker details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 12px 10px}
+#picker summary{cursor:pointer;font-weight:600;line-height:44px;color:var(--blue)}
+#picker details:not([open]){padding-bottom:0}
+.monthbar{display:flex;align-items:center;justify-content:space-between}
+#monthName{font:600 19px Outfit,sans-serif}
+#dates{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:6px}
+#dates span,#picker small{font-size:12px;color:var(--mute)}
+#dates button{background:var(--bg);color:var(--ink);border:1px solid transparent;border-radius:9px;font:600 15px Inter,sans-serif;min-height:46px;padding:2px;cursor:pointer}
+#dates button:disabled,#picker button:disabled{opacity:.38;cursor:default}
+#dates small{display:block;color:var(--blue);font-weight:500}
+#dates button:is(:hover,[aria-current=date]):enabled{border-color:var(--blue)}
+#dates button[aria-pressed=true]{background:#155c99;color:white}
+#dates button[aria-pressed=true] small{color:white}
+#picker footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;padding:0;border:0}
+</style>
+<section class="wrap" id="picker" aria-label="Choose a skating date">
+<details open id="monthBox"><summary id="dateTitle">Choose a date</summary>
+<div class="monthbar"><button class="btn" id="prevMonth" aria-label="Previous month">‹</button><strong id="monthName" aria-live="polite"></strong><button class="btn" id="nextMonth" aria-label="Next month">›</button></div>
+<div id="dates"></div>
+<footer><small>Number below each date = rinks matching your filters.<br>— No matching sessions posted yet.</small><button class="btn" id="resetDay">Next 7 days</button></footer>
+</details></section>
 <section class="filters"  id="filters">
   <div class="wrap">
     <div id="focusRink" hidden></div><div class="seg" role="group" aria-label="Session type">
@@ -126,7 +149,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
     </div>
     <div class="row">
       <select id="when" aria-label="When">
-        <option value="today">Today</option>
+        <option value="day" id="specific" hidden>Selected date</option><option value="today">Today</option>
         <option value="tomorrow">Tomorrow</option>
         <option value="week" selected>Next 7 days</option>
         <option value="two">Next 14 days</option><option value="all">Everything posted</option>
@@ -384,13 +407,49 @@ function calendarLinks(s){
  return '<a href="https://calendar.google.com/calendar/render?'+esc(params.toString())+'" target="_blank" rel="noopener">Google Calendar</a><a download="'+r.id+'-'+s.d+'.ics" href="data:text/calendar;charset=utf-8,'+encodeURIComponent(body)+'">Apple / Outlook (.ics)</a>';
 }
 
+
+const lastDay=S.reduce((d,s)=>s.d>d?s.d:d,key(END));
+if(st.when==='day'&&!(st.day>=key(START)&&st.day<=lastDay))st.when='week';
+let month=(st.when==='day'?st.day:key(START)).slice(0,7);
+const labelDay=d=>parse(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+function paintMonth(rows,today,tomorrow){
+ const byDay=new Map();
+ for(const s of rows){
+   if(!byDay.has(s.d))byDay.set(s.d,new Set());
+   byDay.get(s.d).add(s.r);
+ }
+ const chosen=st.when==='day'?st.day:st.when==='today'?today:st.when==='tomorrow'?tomorrow:'';
+ $('specific').hidden=st.when!=='day';
+ $('specific').textContent=st.when==='day'?labelDay(st.day):'Selected date';
+ $('dateTitle').textContent=chosen?'Calendar · '+labelDay(chosen)+' · Change date':'Calendar · Choose a date';
+ const first=parse(month+'-01');
+ $('monthName').textContent=first.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ $('prevMonth').disabled=month<=today.slice(0,7);
+ $('nextMonth').disabled=month>=lastDay.slice(0,7);
+ let html='Sun Mon Tue Wed Thu Fri Sat'.split(' ').map(x=>'<span>'+x+'</span>').join('')+'<i></i>'.repeat(first.getDay());
+ for(let d=new Date(first);d.getMonth()===first.getMonth();d.setDate(d.getDate()+1)){
+   const k=key(d),n=byDay.get(k)?.size||0,past=k<today;
+   html+='<button data-day="'+k+'" aria-label="'+labelDay(k)+', '+n+' matching rink'+(n===1?'':'s')+'" aria-pressed="'+(chosen===k)+'" '+(past?'disabled':k===today?'aria-current="date"':'')+'>'+d.getDate()+'<small>'+(past?'':n||'—')+'</small></button>';
+ }
+ $('dates').innerHTML=html;
+}
+for(const [id,step] of [['prevMonth',-1],['nextMonth',1]])$(id).onclick=()=>{
+ const d=parse(month+'-01');d.setMonth(d.getMonth()+step);month=key(d).slice(0,7);renderList();
+};
+$('dates').onclick=e=>{
+ const day=e.target.closest('button')?.dataset.day;
+ if(!day)return;
+ st.day=day;st.when='day';$('when').value='day';saveF();renderList();
+ $('monthBox').open=false;$('dateTitle').focus({preventScroll:true});$('picker').scrollIntoView({block:'start'});
+};
+$('resetDay').onclick=()=>{$('when').value='week';$('when').dispatchEvent(new Event('change'))};
 function renderList(){
   summary();
   const now=eastern(),today=key(now),nowT=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   const tm=new Date(now);tm.setDate(tm.getDate()+1);const tomorrow=key(tm);
   const wk=new Date(now);wk.setDate(wk.getDate()+6);const weekEnd=key(wk);
   const fortnight=new Date(now);fortnight.setDate(fortnight.getDate()+13);
-  const list=S.filter(s=>{
+  const matchesByDay=S.filter(s=>{
     const r=R[s.r];
     if(s.d<today||(s.d===today&&s.b<=nowT))return false;
     if(st.type!=='all'&&s.t!==st.type)return false;
@@ -398,13 +457,18 @@ function renderList(){
     const age=groupFor(s);
     if(st.age&&(st.age==='young'?!['kids','family','all'].includes(age):age!==st.age))return false;
     if(st.part&&st.part!==(s.a<'12:00'?'am':s.a<'17:00'?'pm':'eve'))return false;
+    return true;
+  });
+  paintMonth(matchesByDay,today,tomorrow);
+  const list=matchesByDay.filter(s=>{
+    if(st.when==='day'&&s.d!==st.day)return false;
     if(st.when==='two'&&s.d>key(fortnight))return false;
     if(st.when==='today'&&s.d!==today)return false;
     if(st.when==='tomorrow'&&s.d!==tomorrow)return false;
     if(st.when==='week'&&s.d>weekEnd)return false;
     return true;
   });
-  $('count').textContent=list.length+' session'+(list.length===1?'':'s')+(st.origin&&!focused()?(st.miles?' within '+st.miles+' mi of ':' · distances from ')+st.origin.label:'');
+  $('count').textContent=(st.when==='day'?new Set(list.map(s=>s.r)).size+(new Set(list.map(s=>s.r)).size===1?' rink · ':' rinks · '):'')+list.length+' session'+(list.length===1?'':'s')+(st.origin&&!focused()?(st.miles?' within '+st.miles+' mi of ':' · distances from ')+st.origin.label:'');
   if(!list.length){
     $('list').innerHTML='<div class="empty">'+((st.starOnly&&!stars.length?'You haven\'t starred any rinks yet. Open the Rinks tab and tap ☆ next to the ones you use.':'No matching times posted. Try another date or <a href="#rinks">check the rink directory</a>.'))+'</div>';
     return;
@@ -442,7 +506,7 @@ function route(){
   $('tab-programs').setAttribute('aria-current',programs?'page':'false');
   $('focusRink').hidden=!single;
   if(single)$('focusRink').innerHTML=esc(single.name)+' · '+esc(single.town)+' <a href="#rinks">All rinks</a>';
-  $('rinks').hidden=!rinks;$('list').hidden=rinks||programs;$('filters').hidden=rinks||programs;
+  $('rinks').hidden=!rinks;$('list').hidden=rinks||programs;$('picker').hidden=$('filters').hidden=rinks||programs;
   $('tab-list').setAttribute('aria-current',rinks||programs?'false':'page');$('tab-rinks').setAttribute('aria-current',rinks?'page':'false');
   rinks?renderRinks():renderList();
 }
@@ -453,7 +517,7 @@ $('query').addEventListener('input',()=>{
   $('locIn').value=$('query').value.trim();applyLocation();
  }else route();
 });
-$('when').addEventListener('change',e=>{st.when=e.target.value;saveF();renderList()});
+$('when').addEventListener('change',e=>{st.when=e.target.value;const d=eastern();if(st.when==='tomorrow')d.setDate(d.getDate()+1);month=key(d).slice(0,7);saveF();renderList()});
 $('starOnly').addEventListener('change',e=>{st.starOnly=e.target.checked;saveF();route()});
 $('tab-list').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;const id=b.dataset.star;stars=stars.includes(id)?stars.filter(x=>x!==id):[...stars,id];saveStars();route()});
