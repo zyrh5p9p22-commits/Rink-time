@@ -169,6 +169,17 @@ def fmc_dates(key,groups):
             rows.append([key,day.isoformat(),clock(m[1]),clock(m[2]),'skate',name])
     return rows
 
+RAY='ma-raynham-raynham-iceplex'
+RAY_URL='https://fmcicesports.com/rink/raynham-iceplex/'
+
+def raynham_paused():
+    try:
+        body=clean(' '.join(fetch(RAY_URL).xpath('//body//text()[not(ancestor::script or ancestor::style)]')))
+        return 'public skating is not currently offered in raynham' in body.lower()
+    except Exception as exc:
+        print('Raynham facility check unavailable',type(exc).__name__)
+        return False
+
 async def fmc_fetch(sources):
     import asyncio
     from playwright.async_api import async_playwright, TimeoutError as CalendarTimeout
@@ -177,7 +188,7 @@ async def fmc_fetch(sources):
         browser=await p.chromium.launch()
         ctx=await browser.new_context(timezone_id='America/New_York')
         sem=asyncio.Semaphore(4)
-        async def one(key,url):
+        async def one(key,url,retry=False):
             async with sem:
                 page=await ctx.new_page()
                 try:
@@ -193,13 +204,16 @@ async def fmc_fetch(sources):
                     try:
                         await page.wait_for_function('week=>Array.from(document.querySelectorAll(".hx_eventContainer")).some(e=>{const day=parseInt(e.parentElement.innerText,10);return day && !week.includes(day)})',arg=week,timeout=7000)
                     except CalendarTimeout: pass  # Some rinks only post a few dates.
-                    await page.locator('.hx_agendaItem').first.wait_for(timeout=12000)
-                    await page.get_by_role('progressbar').first.wait_for(state='hidden',timeout=15000)
+                    await page.locator('.hx_agendaItem').first.wait_for(timeout=30000 if retry else 12000)
+                    await page.get_by_role('progressbar').first.wait_for(state='hidden',timeout=30000 if retry else 15000)
                     groups=await page.locator('.hx_eventContainer').evaluate_all("""els=>els.map(e=>[e.parentElement.innerText.split('\\n').slice(0,2).join(' '),Array.from(e.querySelectorAll('.hx_agendaItem'),i=>i.innerText)])""")
                     results[key]=fmc_dates(key,groups)
                 except Exception as e: print('Calendar unavailable',key,type(e).__name__,str(e).splitlines()[0][:120])
                 finally: await page.close()
         await asyncio.gather(*(one(k,u) for k,u in sources.items()))
+        # Retry slow or empty calendars on fresh pages, with less contention.
+        sem=asyncio.Semaphore(2)
+        await asyncio.gather(*(one(k,u,True) for k,u in sources.items() if not results.get(k)))
         await browser.close()
     return results
 
@@ -212,6 +226,14 @@ def run():
     slugs={'ma-taunton-aleixo-arena': 'taunton', 'ma-everett-allied-veterans-memorial-rink': 'everett', 'ma-plymouth-armstrong-arena': 'plymouth', 'ma-brockton-asiaf-arena': 'brockton', 'ma-hopedale-blackstone-valley-iceplex': 'hopedale', 'ma-worcester-buffone-arena': 'worcester', 'ma-burlington-burlington-ice-palace': 'burlington', 'ma-greenfield-collins-moylan-arena': 'greenfield', 'ma-lynn-connery-skating-rink': 'lynn', 'ma-revere-cronin-memorial-rink': 'revere', 'ma-fall-river-driscoll-skating-arena': 'fallriver', 'ma-holyoke-fitzpatrick-arena': 'holyoke', 'ma-gardner-gardner-veterans-arena': 'gardner', 'ma-newburyport-henry-graf-jr-memorial-rink': 'newburyport', 'ma-new-bedford-hetland-arena': 'newbedford', 'ma-auburn-horgan-arena': 'auburn', 'ma-west-roxbury-jim-roche-community-arena': 'westroxbury', 'ma-marlborough-navin-arena': 'marlboro', 'ma-franklin-pirelli-veterans-memorial-skating-rink': 'franklin', 'ma-east-boston-porrazzo-memorial-rink': 'eastboston', 'ma-raynham-raynham-iceplex': 'raynham', 'ma-cambridge-simoni-memorial-arena': 'cambridge', 'ma-springfield-smead-ice-arena': 'springfield', 'ma-fitchburg-wallace-civic-center': 'fitchburg', 'ma-natick-william-chase-arena': 'natick', 'somerville': 'somervilleveterans'}
     fmc={k:HALIX+v for k,v in slugs.items()}
     feed['sources']={**fmc,FLYNN:FLY_URL,'warrior':WAR_URL}
+    feed['unavailable']={}
+    if raynham_paused():
+        del fmc[RAY]
+        feed['sources'][RAY]=RAY_URL
+        feed['unavailable'][RAY]='No public skating currently offered. Call first.'
+        feed['checked'][RAY]=today
+        feed['through'].pop(RAY,None)
+        old=[e for e in old if e[0]!=RAY]
     try: calendars=asyncio.run(fmc_fetch(fmc))
     except Exception as exc:
         calendars={}

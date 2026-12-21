@@ -191,6 +191,7 @@ main{padding:8px 0 30px}
 .r h3{font-size:17px}
 .r p{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .r .lk{font-size:14px;display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.schedule-alert{display:block;width:fit-content;margin:5px 0;padding:5px 9px;border-left:3px solid #b45309;border-radius:5px;background:#fff1cf;color:#753400;font-size:14px;line-height:1.4;font-weight:700}
 .cov{font-size:12.5px;font-weight:600}
 .cov.full{color:light-dark(#1b7a3a,#6fd08e)}.cov.weekly{color:var(--blue)}.cov.link{color:light-dark(#9a6a00,#f2c14e)}
 .soon{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line);font-size:15px}
@@ -243,7 +244,7 @@ const R=Object.fromEntries(RINKS.map(r=>[r.id,r]));
 const DATED=FEED.events, COVER_END=FEED.through;
 for(const [id,url] of Object.entries(FEED.sources||{})){
  const rink=R[id];if(!rink)continue;
- if(FEED.checked?.[id])rink.url=url;
+ if(FEED.checked?.[id]||FEED.unavailable?.[id])rink.url=url;
  if(DATED.some(e=>e[0]===id))rink.cov='full';
 }
 R.warrior.price='';
@@ -377,6 +378,14 @@ function groupFor(s){
  if(/all.ages/i.test(s.l)||s.t==='coach'||s.r==='burbank'&&s.t==='stick'||s.r==='warrior'&&['skate','hockey'].includes(s.t))return 'all';
  return 'unknown';
 }
+function advisory(id){
+ if(FEED.issues.includes(id))return 'Times may be outdated, call first.';
+ return FEED.unavailable?.[id]||'';
+}
+function warning(r){
+ const msg=advisory(r.id);
+ return msg?'<span class="schedule-alert">'+esc(msg)+'</span>':'';
+}
 function sessionSource(s){
  const r=R[s.r];
  if(s.t==='stick'&&r.stickUrl)return r.stickUrl;
@@ -401,7 +410,7 @@ function fold(line){
 function calendarLinks(s){
  const r=R[s.r],start=toUTC(s.d,s.a),end=toUTC(s.d,s.b);
  const title=s.l+' at '+r.name,venue=place(r);
- const note=[s.n,s.t==='coach'?'Arrange a coach before attending.':s.t==='hockey'?'Full gear. Weekend registration required.':'','One-time copy. Confirm before leaving.',sessionSource(s)].filter(Boolean).join('\n');
+ const note=[advisory(r.id),s.n,s.t==='coach'?'Arrange a coach before attending.':s.t==='hockey'?'Full gear. Weekend registration required.':'','One-time copy. Confirm before leaving.',sessionSource(s)].filter(Boolean).join('\n');
  const params=new URLSearchParams({action:'TEMPLATE',text:title,location:venue,dates:start+'/'+end,details:note,ctz:'America/New_York'});
  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rink Times//MA//EN','BEGIN:VEVENT','UID:'+r.id+'-'+s.t+'-'+start+'@rink-times.github.io','DTSTAMP:'+stamp(new Date()),'DTSTART:'+start,'DTEND:'+end,'SUMMARY:'+icalText(title),'LOCATION:'+icalText(venue),'DESCRIPTION:'+icalText(note),'END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
  return '<a href="https://calendar.google.com/calendar/render?'+esc(params.toString())+'" target="_blank" rel="noopener">Google Calendar</a><a download="'+r.id+'-'+s.d+'.ics" href="data:text/calendar;charset=utf-8,'+encodeURIComponent(body)+'">Apple / Outlook (.ics)</a>';
@@ -478,7 +487,7 @@ function renderList(){
     const dt=parse(d);const rel=d===today?'Today':d===tomorrow?'Tomorrow':DAYS[dt.getDay()];
     return '<section class="day"><h2>'+rel+'<small>'+(rel===DAYS[dt.getDay()]?'':DAYS[dt.getDay()]+', ')+MON[dt.getMonth()]+' '+dt.getDate()+'</small></h2>'+ss.map(s=>{
       const r=R[s.r],on=stars.includes(r.id);
-      return '<article class="s '+s.t+'"><div class="t">'+fmt(s.a)+'<span>to '+fmt(s.b)+'</span></div><div><h3>'+esc(s.l)+'</h3><div class="m">'+'<a href="#rink/'+r.id+'">'+esc(r.name)+'</a> · '+esc(r.town)+mi(r)+'</div><div><span class="tag '+(s.t==='stick'?'stick':'')+'">'+types[s.t]+'</span><span class="tag">'+groupsByAge[groupFor(s)]+'</span><span class="tag">'+(s.src==='cal'?'From rink calendar':'Weekly schedule')+'</span>'+(FEED.issues.includes(r.id)?'<span class="tag warn">Last check failed · confirm</span>':'')+(s.t==='coach'?'<span class="tag warn">Arrange a coach</span>':s.t==='hockey'?'<span class="tag warn">Full gear · register on weekends</span>':'')+(s.n?'<span class="tag warn">'+esc(s.n)+'</span>':'')+(r.price?'<span class="tag">'+esc(r.price)+'</span>':'')+'</div></div><button class="star" type="button" data-star="'+r.id+'" aria-pressed="'+on+'" aria-label="Star '+esc(r.name)+'">'+(on?'★':'☆')+'</button><div class="lk"><a href="'+maps(r)+'" target="_blank" rel="noopener">Directions</a><a href="'+esc(sessionSource(s))+'" target="_blank" rel="noopener">'+(!r.url?'Search schedules':r.cov==='link'?'Visit website':'Rink schedule')+'</a>'+calendarLinks(s)+'</div></article>';
+      return '<article class="s '+s.t+'"><div class="t">'+fmt(s.a)+'<span>to '+fmt(s.b)+'</span></div><div><h3>'+esc(s.l)+'</h3><div class="m">'+'<a href="#rink/'+r.id+'">'+esc(r.name)+'</a> · '+esc(r.town)+mi(r)+'</div>'+warning(r)+'<div><span class="tag '+(s.t==='stick'?'stick':'')+'">'+types[s.t]+'</span><span class="tag">'+groupsByAge[groupFor(s)]+'</span><span class="tag">'+(s.src==='cal'?'From rink calendar':'Weekly schedule')+'</span>'+(s.t==='coach'?'<span class="tag warn">Arrange a coach</span>':s.t==='hockey'?'<span class="tag warn">Full gear · register on weekends</span>':'')+(s.n?'<span class="tag warn">'+esc(s.n)+'</span>':'')+(r.price?'<span class="tag">'+esc(r.price)+'</span>':'')+'</div></div><button class="star" type="button" data-star="'+r.id+'" aria-pressed="'+on+'" aria-label="Star '+esc(r.name)+'">'+(on?'★':'☆')+'</button><div class="lk"><a href="'+maps(r)+'" target="_blank" rel="noopener">Directions</a><a href="'+esc(sessionSource(s))+'" target="_blank" rel="noopener">'+(!r.url?'Search schedules':r.cov==='link'?'Visit website':'Rink schedule')+'</a>'+calendarLinks(s)+'</div></article>';
     }).join('')+'</section>';
   }).join('');
 }
@@ -487,7 +496,7 @@ function renderRinks(){
   const lab={full:'Dated times from rink calendar',weekly:'Weekly schedule',link:'Directory only · check availability'};
   $('rinkList').innerHTML=RINKS.filter(matches).sort((a,b)=>((dist(a)??Infinity)-(dist(b)??Infinity))||a.town.localeCompare(b.town)||a.name.localeCompare(b.name)).map(r=>{
     const on=stars.includes(r.id);
-    return '<div class="r"><div><h3>'+esc(r.name)+'</h3><p>'+esc(r.town)+mi(r)+(r.price?' · '+esc(r.price):'')+'</p><p>'+esc([r.alias,r.address,r.note].filter(Boolean).join(' · '))+'</p><div class="cov '+r.cov+'">'+lab[r.cov]+(FEED.checked[r.id]?' · Last checked '+esc(FEED.checked[r.id]):' · No automated check recorded')+(FEED.issues.includes(r.id)?' · Refresh unavailable':'')+(COVER_END[r.id]?', through '+MON[parse(COVER_END[r.id]).getMonth()]+' '+parse(COVER_END[r.id]).getDate():'')+'</div><div class="lk">'+(r.cov!=='link'?'<a href="#rink/'+r.id+'">Rink calendar</a>':'')+'<a href="'+esc(scheduleLink(r))+'" target="_blank" rel="noopener">'+(!r.url?'Search schedules':r.cov==='link'?'Visit website':'Rink schedule')+'</a>'+(r.stickUrl?'<a href="'+esc(r.stickUrl)+'" target="_blank" rel="noopener">Stick time</a>':'')+'<a href="'+maps(r)+'" target="_blank" rel="noopener">Directions</a></div></div><button class="star" type="button" data-star="'+r.id+'" aria-pressed="'+on+'" aria-label="Star '+esc(r.name)+'">'+(on?'★':'☆')+'</button></div>';
+    return '<div class="r"><div><h3>'+esc(r.name)+'</h3>'+warning(r)+'<p>'+esc(r.town)+mi(r)+(r.price?' · '+esc(r.price):'')+'</p><p>'+esc([r.alias,r.address,r.note].filter(Boolean).join(' · '))+'</p><div class="cov '+r.cov+'">'+lab[r.cov]+(FEED.checked[r.id]?' · Last checked '+esc(FEED.checked[r.id]):' · No automated check recorded')+(COVER_END[r.id]?', through '+MON[parse(COVER_END[r.id]).getMonth()]+' '+parse(COVER_END[r.id]).getDate():'')+'</div><div class="lk">'+(r.cov!=='link'?'<a href="#rink/'+r.id+'">Rink calendar</a>':'')+'<a href="'+esc(scheduleLink(r))+'" target="_blank" rel="noopener">'+(!r.url?'Search schedules':r.cov==='link'?'Visit website':'Rink schedule')+'</a>'+(r.stickUrl?'<a href="'+esc(r.stickUrl)+'" target="_blank" rel="noopener">Stick time</a>':'')+'<a href="'+maps(r)+'" target="_blank" rel="noopener">Directions</a></div></div><button class="star" type="button" data-star="'+r.id+'" aria-pressed="'+on+'" aria-label="Star '+esc(r.name)+'">'+(on?'★':'☆')+'</button></div>';
   }).join('')||'<div class="empty">No matching rinks. Clear your search or filters.</div>';
 }
 function syncControls(){
@@ -505,7 +514,7 @@ function route(){
   $('summary').hidden=programs||!!single;
   $('tab-programs').setAttribute('aria-current',programs?'page':'false');
   $('focusRink').hidden=!single;
-  if(single)$('focusRink').innerHTML=esc(single.name)+' · '+esc(single.town)+' <a href="#rinks">All rinks</a>';
+  if(single)$('focusRink').innerHTML=esc(single.name)+' · '+esc(single.town)+' <a href="#rinks">All rinks</a>'+warning(single);
   $('rinks').hidden=!rinks;$('list').hidden=rinks||programs;$('picker').hidden=$('filters').hidden=rinks||programs;
   $('tab-list').setAttribute('aria-current',rinks||programs?'false':'page');$('tab-rinks').setAttribute('aria-current',rinks?'page':'false');
   rinks?renderRinks():renderList();
