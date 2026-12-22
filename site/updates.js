@@ -1986,14 +1986,6 @@ const FEED = {
   ],
   [
    "ma-medford-flynn-memorial-rink",
-   "2026-12-29",
-   "07:30",
-   "08:50",
-   "coach",
-   "Hockey Lesson Walk-On"
-  ],
-  [
-   "ma-medford-flynn-memorial-rink",
    "2026-12-30",
    "07:30",
    "09:20",
@@ -2004,7 +1996,7 @@ const FEED = {
    "ma-medford-flynn-memorial-rink",
    "2026-12-30",
    "14:00",
-   "14:50",
+   "15:50",
    "coach",
    "Hockey Lesson Walk-On"
   ],
